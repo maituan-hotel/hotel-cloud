@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hotel Cloud</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@media print{body *{visibility:hidden}#inv,#inv *{visibility:visible}#inv{position:absolute;left:0;top:0;width:100%;background:#fff}#inv button{display:none}}
+body{background:#0a0a0a;background-image:radial-gradient(ellipse at top,#1a1410 0%,#0a0a0a 60%)}
+#app header{background:linear-gradient(135deg,#1a1a1a 0%,#0d0d0d 100%)!important;border-bottom:1px solid rgba(212,175,55,.3);box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#app header span,#app header .font-bold{color:#e8d5a0!important}
+#app header button:not(.bg-blue-600){background:rgba(212,175,55,.12)!important;color:#e8d5a0!important;border:1px solid rgba(212,175,55,.3)!important}
+#app header button:not(.bg-blue-600):hover{background:rgba(212,175,55,.25)!important}
+#app header #b0.bg-blue-600,#app header #b1.bg-blue-600,#app header #b2.bg-blue-600{background:linear-gradient(135deg,#d4af37,#b8860b)!important;color:#1a1a1a!important;border:1px solid rgba(255,215,0,.5)!important;font-weight:800!important;box-shadow:0 2px 12px rgba(212,175,55,.5)}
+#stats>div{background:linear-gradient(135deg,rgba(30,30,30,.85),rgba(15,15,15,.85))!important;border:1px solid rgba(212,175,55,.25)!important;backdrop-filter:blur(12px);box-shadow:0 4px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(212,175,55,.15)}
+#app main>div:last-child{background:linear-gradient(135deg,rgba(25,25,25,.9),rgba(12,12,12,.9))!important;border:1px solid rgba(212,175,55,.2)!important;backdrop-filter:blur(12px);box-shadow:0 8px 40px rgba(0,0,0,.5)}
+#app main>div:last-child h2{color:#e8d5a0!important;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.room-card{position:relative;cursor:pointer;border-radius:14px;padding:11px;display:flex;flex-direction:column;overflow:hidden;transition:all .35s cubic-bezier(.4,0,.2,1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);aspect-ratio:1.618/1;width:100%}
+.room-card:hover{transform:translateY(-4px) scale(1.02)}
+.room-card::before{content:"";position:absolute;top:-50%;right:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35) 0%,transparent 45%);pointer-events:none;opacity:.8}
+.room-card::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.65) 50%,transparent 100%);transform:skewX(-25deg);transition:left .9s ease;pointer-events:none}
+.room-card:hover::after{left:150%}
+.room-card .top-gloss{position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 100%);pointer-events:none;border-radius:14px 14px 0 0}
+.room-card .inner{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;justify-content:space-between;gap:4px;min-height:0}
+#grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));width:100%;height:100%;min-height:0;align-content:center;justify-content:center;overflow-y:auto}
+#grid3{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;width:100%;height:100%;min-height:0}
+.grid3-branch{background:linear-gradient(135deg,rgba(25,25,25,.92),rgba(12,12,12,.92));border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:8px;min-width:0;display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+.grid3-branch .rooms{display:grid;gap:8px;flex:1;min-height:0;overflow-y:auto;align-content:start;padding-bottom:8px}
+</style></head>
+<body class="min-h-screen">
+
+<!-- LOGIN -->
+<div id="login" class="fixed inset-0 flex items-center justify-center z-50" style="background:radial-gradient(ellipse at center,#1a1410 0%,#000 100%)">
+  <div class="rounded-2xl p-8 w-80" style="background:linear-gradient(135deg,rgba(30,25,15,.95),rgba(15,12,8,.95));border:1px solid rgba(212,175,55,.4);box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(212,175,55,.2)">
+    <h1 class="text-xl font-bold mb-3" style="color:#e8d5a0;letter-spacing:1px">🏨 Hotel Cloud</h1>
+    <input id="u" placeholder="Tài khoản" class="w-full rounded-lg px-3 py-2 mb-2 text-sm" style="background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.3);color:#e8d5a0">
+    <input id="p" type="password" placeholder="Mật khẩu" class="w-full rounded-lg px-3 py-2 mb-2 text-sm" style="background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.3);color:#e8d5a0">
+    <button onclick="login()" class="w-full rounded-lg py-2 font-bold" style="background:linear-gradient(135deg,#d4af37,#b8860b);color:#1a1a1a;box-shadow:0 4px 16px rgba(212,175,55,.5)">Đăng nhập</button>
+    <p id="err" class="text-xs text-red-500 mt-2 hidden">Sai tài khoản</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="shadow-sm sticky top-0 z-30">
+    <div class="mx-auto px-2 sm:px-3 py-2 flex justify-between items-center flex-wrap gap-2" style="width:100%;max-width:100%">
+      <span class="font-bold">🏨 Hotel — <span id="uName"></span></span>
+      <div class="flex gap-1 flex-wrap">
+        <button onclick="br(0)" id="b0" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-blue-600 text-white">Lương Thế Vinh</button>
+        <button onclick="br(1)" id="b1" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-slate-200">Long Thành Bắc</button>
+        <button onclick="br(2)" id="b2" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-slate-200">Trần Phú</button>
+        <button onclick="toggleAllBranches()" id="bAll" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-slate-200" style="display:none">👁 Xem 3 CN</button>
+      </div>
+      <div class="flex gap-2 items-center flex-wrap">
+        <button onclick="analytics()" id="anaBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Biểu đồ</button>
+        <button onclick="bookings()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">📅 Đặt phòng</button>
+        <button onclick="reports()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Bàn giao ca</button>
+        <button onclick="expenses()" id="expBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Chi phí</button>
+        <button onclick="settings()" id="setBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Cài đặt</button>
+        <button onclick="refreshPage()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">🔄 Tải lại</button>
+        <button onclick="out()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Thoát</button>
+      </div>
+    </div>
+  </header>
+  <main class="mx-auto p-2 sm:p-3" style="width:100%;max-width:100%;min-height:calc(100vh - 60px);display:flex;flex-direction:column">
+    <div id="stats" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-bottom:12px"></div>
+    <div class="rounded-xl p-2 sm:p-3" style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <h2 class="font-semibold mb-3">Sơ đồ phòng</h2>
+      <div id="grid" style="flex:1"></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="rm" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-40 p-3"><div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5"><div class="flex justify-between mb-3"><h3 id="rmT" class="font-bold text-lg"></h3><button onclick="closeRm()" class="text-2xl">&times;</button></div><div id="rmB"></div></div></div>
+<div id="mb" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3"><div class="bg-white rounded-2xl w-full max-w-md p-5 max-h-[90vh] overflow-y-auto"><div class="flex justify-between mb-3"><h3 class="font-bold text-lg">🛒 Minibar — <span id="mbRoom"></span></h3><button onclick="closeMb()" class="text-2xl">&times;</button></div><div id="mbBody"></div></div></div>
+<div id="tr" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3"><div class="bg-white rounded-2xl w-full max-w-md p-5"><h3 class="font-bold text-lg mb-3">🔀 Chuyển phòng</h3><p class="text-sm mb-2">Từ: <b id="trFrom"></b></p><select id="trTo" class="w-full border rounded-lg px-2 py-2 mb-3 text-sm"></select><div class="flex gap-2"><button onclick="closeTr()" class="flex-1 bg-slate-200 rounded-lg py-2">Hủy</button><button onclick="doTr()" class="flex-1 bg-blue-600 text-white rounded-lg py-2">Chuyển</button></div></div></div>
+<div id="co" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3"><div class="bg-white rounded-2xl w-full max-w-md p-5"><h3 class="font-bold text-lg mb-3">🧾 Dịch vụ</h3><div id="svcL" class="space-y-1 mb-3 max-h-40 overflow-y-auto"></div><div class="flex gap-2 mb-3"><select id="svcS" class="flex-1 border rounded-lg px-2 py-2 text-sm"></select><button onclick="addSvc()" class="bg-blue-600 text-white rounded-lg px-3 text-sm">Thêm</button></div><div id="svcT" class="text-right font-bold mb-2"></div><div class="flex gap-2"><button onclick="closeCo()" class="flex-1 bg-slate-200 rounded-lg py-2">Hủy</button><button onclick="okCo()" class="flex-1 bg-emerald-600 text-white rounded-lg py-2">OK</button></div></div></div>
+<div id="inv" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3"><div class="bg-white rounded-2xl w-full max-w-sm p-5" id="invC"></div></div>
+<div id="rep" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-40 p-3"><div class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-5"><div class="flex justify-between mb-3"><h3 class="font-bold text-lg" id="repTitle">Bàn giao ca</h3><button onclick="closeRep()" class="text-2xl">&times;</button></div><div id="repB"></div></div></div>
+<div id="set" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-40 p-3"><div class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-5"><div class="flex justify-between mb-3"><h3 class="font-bold text-lg">Cài đặt</h3><button onclick="closeSet()" class="text-2xl">&times;</button></div><div id="setB"></div></div></div>
+<div id="exp" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-40 p-3"><div class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-5"><div class="flex justify-between mb-3"><h3 class="font-bold text-lg">Chi phí — <span id="expBranch"></span></h3><button onclick="closeExp()" class="text-2xl">&times;</button></div><div id="expBody"></div></div></div>
+<div id="ana" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-40 p-3"><div class="bg-white rounded-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto p-5"><div class="flex justify-between mb-3"><h3 class="font-bold text-lg">Biểu đồ</h3><button onclick="closeAna()" class="text-2xl">&times;</button></div><div id="anaBody"></div></div></div>
+<div id="bk" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-40 p-3"><div class="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto p-5"><div class="flex justify-between mb-3"><h3 class="font-bold text-lg">📅 Đặt phòng trước — <span id="bkBranch"></span></h3><button onclick="closeBk()" class="text-2xl">&times;</button></div><div id="bkBody"></div></div></div>
+<div id="t" class="fixed bottom-5 left-1/2 -translate-x-1/2 hidden text-sm px-4 py-2 rounded-lg z-50" style="background:linear-gradient(135deg,#d4af37,#b8860b);color:#1a1a1a;font-weight:700;box-shadow:0 8px 24px rgba(212,175,55,.5)"></div>
+
+<script>
+var API="https://script.google.com/macros/s/AKfycbwzfRwqfQQhduUpLhBw83mmE9gOHqOYkCmGhIpJWtAUMCLcLPJS2i-6Wn8po7IF-wg2Vw/exec";
+var BRANCH_NAMES=['Mai Tuấn Lương Thế Vinh','Mai Tuấn Long Thành Bắc','Mai Tuấn Trần Phú'];
+var BRANCH_SHORT=['Lương Thế Vinh','Long Thành Bắc','Trần Phú'];
+
+var D={users:[],types:[],services:[],rooms:[],revenue:[],shifts:[],customers:[],branchPrices:[],branchConfigs:[],expenses:[],inventory:[],inventoryTxn:[],expenseCats:[],minibarItems:[],minibarTxn:[],bookings:[]};
+var U=null, cb=0, cur=null, curSvcs=[], curRT=0, curDep=0, curMp='auto', inCheckoutView=false, trFromId=null, viewAllBranches=false;
+var curMbMode='stay', curMbStayId=null, curMbRoom=null, curMbBranch=null, curPreMbItems=[], curPreCheckIn=null, curPreRoomId=null, _bkTab='upcoming';
+var DEFAULT_CATS=['Điện','Nước','Nước suối','Internet','Lương NV','Sửa chữa','Đồ ăn vặt','Vật tư phòng','Khác'];
+
+function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function f(n){return (Number(n)||0).toLocaleString("vi-VN")+"đ";}
+function tst(m){var t=document.getElementById("t");if(!t)return;t.textContent=m;t.classList.remove("hidden");clearTimeout(window._t);window._t=setTimeout(function(){t.classList.add("hidden");},2500);}
+function ft(iso){if(!iso)return'—';var d=new Date(iso);if(isNaN(d))return iso;return d.toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});}
+function toLocalDT(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d.getTime()))return '';var p=function(n){return n<10?'0'+n:''+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+function apiGet(){return fetch(API+"?action=readAll").then(function(r){return r.json();});}
+function apiPost(b){return fetch(API,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json();});}
+function normalizeD(r){if(!r)return;D=r;['branchPrices','branchConfigs','expenses','inventory','inventoryTxn','expenseCats','minibarItems','minibarTxn','bookings'].forEach(function(k){if(!D[k])D[k]=[];});}
+function reload(){return apiGet().then(function(r){if(r.ok)normalizeD(r.data);});}
+function getRoom(id){return D.rooms.find(function(x){return x.id===id;});}
+function getBranchPrice(b,tid){return (D.branchPrices||[]).find(function(x){return Number(x.branch)===Number(b)&&String(x.typeId)===String(tid);});}
+function getType(id,branch){var base=D.types.find(function(x){return x.id===id;});if(!base)return base;if(branch===undefined||branch===null)return base;var bp=getBranchPrice(branch,id);if(!bp)return base;var out=Object.assign({},base);['h1','hN','ob','o8','oA','dW','dS','dC','mT'].forEach(function(k){if(bp[k]!==''&&bp[k]!==null&&bp[k]!==undefined)out[k]=Number(bp[k]);});return out;}
+function getMorningHour(b){var cfg=(D.branchConfigs||[]).find(function(x){return Number(x.branch)===Number(b);});return cfg&&cfg.morningHour?Number(cfg.morningHour):8;}
+function getNightStartHour(b){var cfg=(D.branchConfigs||[]).find(function(x){return Number(x.branch)===Number(b);});return cfg&&cfg.nightStartHour?Number(cfg.nightStartHour):8;}
+
+// ========== LOGIN ==========
+function login(){
+  var u=val("u"),p=document.getElementById("p").value;
+  document.getElementById("err").classList.add("hidden");
+  tst("Đang kết nối...");
+  apiGet().then(function(res){
+    if(!res.ok){tst("Lỗi kết nối");return;}
+    normalizeD(res.data);
+    var found=D.users.find(function(x){return String(x.username)===u&&String(x.password)===p;});
+    if(!found){document.getElementById("err").classList.remove("hidden");return;}
+    U=found;
+    localStorage.setItem("HOTEL_USER",String(U.username));
+    cb=U.role==="admin"?0:parseInt(U.branch);
+    show();
+  }).catch(function(e){tst("Lỗi: "+e.message);});
+}
+function show(){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("uName").textContent=U.username;
+  if(U.role!=="admin"){
+    document.getElementById("setBtn").style.display="none";
+    document.getElementById("expBtn").style.display="none";
+    document.getElementById("anaBtn").style.display="none";
+    document.getElementById("bAll").style.display="none";
+  }else{
+    document.getElementById("bAll").style.display="inline-block";
+  }
+  render();
+  if(window._arTimer) clearInterval(window._arTimer);
+  window._arTimer=setInterval(autoRefresh,15*60*1000);
+}
+function refreshPage(){location.reload();}
+function out(){localStorage.removeItem("HOTEL_USER");location.reload();}
+function autoLoginFromStorage(){
+  var saved=localStorage.getItem("HOTEL_USER");
+  if(!saved)return;
+  apiGet().then(function(res){
+    if(!res.ok)return;
+    normalizeD(res.data);
+    var found=D.users.find(function(x){return String(x.username)===String(saved);});
+    if(!found){localStorage.removeItem("HOTEL_USER");return;}
+    U=found;cb=U.role==="admin"?0:parseInt(U.branch);show();
+  }).catch(function(e){console.log(e);});
+}
+
+// ========== AUTO REFRESH ==========
+function autoRefresh(){
+  if(!U)return;
+  var ae=document.activeElement;
+  if(ae&&(ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA"))return;
+  apiGet().then(function(res){
+    if(!res.ok)return;
+    normalizeD(res.data);
+    if(viewAllBranches)renderAllBranches();else render();
+    try{
+      if(cur&&!document.getElementById("rm").classList.contains("hidden"))openRm(cur);
+      if(!document.getElementById("rep").classList.contains("hidden"))reports();
+      if(!document.getElementById("exp").classList.contains("hidden"))renderExp();
+      if(!document.getElementById("set").classList.contains("hidden"))renderSet();
+      if(!document.getElementById("mb").classList.contains("hidden"))renderMb();
+      if(!document.getElementById("bk").classList.contains("hidden"))renderBookings();
+    }catch(e){}
+    tst("🔄 Đã cập nhật");
+  });
+}
+
+// ========== CHI NHÁNH & RENDER ==========
+function br(b){
+  if(U.role!=="admin"&&b!==parseInt(U.branch))return;
+  viewAllBranches=false;cb=b;render();
+  if(!document.getElementById("exp").classList.contains("hidden"))renderExp();
+}
+function toggleAllBranches(){
+  if(U.role!=="admin"){tst("Chỉ admin");return;}
+  viewAllBranches=!viewAllBranches;render();
+}
+function refreshRoomGrid(){
+  if(viewAllBranches)renderAllBranches();else{st();rm();}
+}
+function render(){
+  var bAll=document.getElementById("bAll");
+  if(bAll){
+    if(viewAllBranches){bAll.className="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-blue-600 text-white";bAll.textContent="🔙 Quay lại";}
+    else{bAll.className="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-slate-200";bAll.textContent="👁 Xem 3 CN";}
+  }
+  [0,1,2].forEach(function(i){
+    var x=document.getElementById("b"+i);if(!x)return;
+    if(U.role!=="admin"&&i!==parseInt(U.branch)){x.style.display="none";return;}
+    x.className=(!viewAllBranches&&i===cb)?"px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-blue-600 text-white":"px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-slate-200";
+  });
+  if(viewAllBranches){document.getElementById("stats").style.display="none";renderAllBranches();}
+  else{
+    var g=document.getElementById("grid");
+    g.style.height="";g.style.display="";g.style.flexDirection="";g.style.gridTemplateColumns="";
+    document.getElementById("stats").style.display="grid";
+    st();rm();
+  }
+}
+function st(){
+  var rs=D.rooms.filter(function(r){return r.branch===cb;});
+  var a=[
+    {l:"Trống",v:rs.filter(function(r){return r.status==="empty";}).length,c:"text-slate-100"},
+    {l:"Đang ở",v:rs.filter(function(r){return r.status==="occupied";}).length,c:"text-amber-300"},
+    {l:"Cần dọn",v:rs.filter(function(r){return r.status==="dirty";}).length,c:"text-orange-400"},
+    {l:"Đã đặt",v:rs.filter(function(r){return r.status==="booked";}).length,c:"text-sky-400"}
+  ];
+  document.getElementById("stats").innerHTML=a.map(function(x){return '<div class="rounded-xl p-3"><div class="text-xs" style="color:#a89570">'+x.l+'</div><div class="text-2xl font-bold '+x.c+'">'+x.v+'</div></div>';}).join("");
+}
+
+// ========== PRICING cb2 ==========
+function cb2(g,now,mp,t,branch){
+  var ci=new Date(g.checkIn);
+  var minutes=(now-ci)/60000;
+  var h=minutes<=70?1:1+Math.ceil((minutes-70)/60);
+  var dt=h+" giờ";
+  var sameDay=ci.toDateString()===now.toDateString();
+  var customPrice=Number(g.customPrice)||0;
+  var extraAfterHours=Number(g.extraAfterHours)||0;
+  var extraRate=Number(g.extraRate)||0;
+  var mHour=(branch!==undefined)?getMorningHour(branch):8;
+  var checkMorning=new Date(now.getFullYear(),now.getMonth(),now.getDate(),mHour,0,0);
+  function extra(){var c=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12,10,0);if(now<=c)return 0;return Math.ceil((now-c)/3600000);}
+
+  if(customPrice>0){
+    var total=customPrice,det="Giá thỏa thuận";
+    if(g.extraAfterTime){
+      var afterT=new Date(g.extraAfterTime);
+      if(!isNaN(afterT.getTime())&&now>afterT&&extraRate>0){
+        var eh=Math.ceil((now-afterT)/3600000);
+        total+=eh*extraRate;det="GTT + "+eh+"h×"+f(extraRate);
+      }
+    }
+    return{total:total,dt:dt,mt:det};
+  }
+
+  // 00:00-05:00 checkin -> overnight price
+  var ciM=ci.getHours()*60+ci.getMinutes();
+  if(ciM<=300&&g.mode!=='daily'&&g.mode!=='monthly'){
+    var obPrice=Number(t.ob)||0;
+    var extraHourRate=Number(t.oA)||Number(t.hN)||0;
+    var ciDate=new Date(ci.getFullYear(),ci.getMonth(),ci.getDate());
+    var nowDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var dayDiff=Math.round((nowDate-ciDate)/86400000);
+    var noon=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12,0,0);
+    if(dayDiff===0){
+      if(now<=noon)return{total:obPrice,dt:dt,mt:"Nhận 00-05h tính qua đêm"};
+      var exH=Math.ceil((now-noon)/3600000);
+      return{total:obPrice+exH*extraHourRate,dt:dt,mt:"Qua đêm + "+exH+"h×"+f(extraHourRate)};
+    }else{
+      var nights=Math.max(1,dayDiff);
+      if(now<=noon)return{total:nights*obPrice,dt:dt,mt:nights+" đêm"};
+      var exH2=Math.ceil((now-noon)/3600000);
+      return{total:nights*obPrice+exH2*extraHourRate,dt:dt,mt:nights+" đêm + "+exH2+"h×"+f(extraHourRate)};
+    }
+  }
+
+  if(sameDay){
+    if(extraAfterHours>0&&extraRate>0&&h>extraAfterHours){
+      var eH=h-extraAfterHours;
+      return{total:Number(t.h1)+eH*extraRate,dt:dt,mt:"Giờ đầu + "+eH+"h×"+f(extraRate)};
+    }
+    return{total:Number(t.h1)+Math.max(0,h-1)*Number(t.hN),dt:dt,mt:"Giờ đầu + "+(h-1)+" giờ"};
+  }
+  if(g.mode==="hourly"){
+    if(now<=checkMorning)return{total:t.ob,dt:dt,mt:"Qua 0h trước "+mHour+"h"};
+    var exh=Math.ceil((now-checkMorning)/3600000);
+    return{total:Number(t.ob)+exh*Number(t.oA),dt:dt,mt:"Đêm + "+exh+"h×"+f(t.oA)};
+  }
+  if(g.mode==="overnight"){
+    var sO8=getNightStartHour(branch),eO8=getMorningHour(branch);
+    var tA=new Date(now.getFullYear(),now.getMonth(),now.getDate(),sO8,0,0);
+    var tB=new Date(now.getFullYear(),now.getMonth(),now.getDate(),eO8,0,0);
+    var pO8=Number(t.o8)>0?Number(t.o8):Number(t.ob);
+    if(now<=tA)return{total:Number(t.ob),dt:dt,mt:"Đêm cơ bản"};
+    if(now>tA&&now<=tB)return{total:pO8,dt:dt,mt:"Đêm "+sO8+"-"+eO8+"h"};
+    var extraH=Math.ceil((now-tB)/3600000);
+    return{total:pO8+extraH*Number(t.oA),dt:dt,mt:"Đêm + "+extraH+"h×"+f(t.oA)};
+  }
+  if(g.mode==="monthly"){
+    var mTot=Number(t.mT)||0;
+    var sM=new Date(ci.getFullYear(),ci.getMonth(),ci.getDate());
+    var nM=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var mp=(nM.getFullYear()-sM.getFullYear())*12+(nM.getMonth()-sM.getMonth());
+    if(nM.getDate()>=sM.getDate())mp+=1;
+    if(mp<1)mp=1;
+    return{total:mp*mTot,dt:mp+" tháng",mt:mp+" × "+f(mTot)};
+  }
+  if(g.mode==="daily"){
+    var d1=new Date(ci.getFullYear(),ci.getMonth(),ci.getDate());
+    var d2=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var n=Math.max(1,Math.round((d2-d1)/86400000));
+    var tot=0;
+    for(var i=0;i<n;i++){var ns=new Date(d1.getTime()+i*86400000);var d=ns.getDay();var pr=d===6?t.dS:(d===0?t.dC:t.dW);tot+=Number(pr);}
+    var eh3=extra();
+    if(eh3>0){tot+=eh3*Number(t.oA);return{total:tot,dt:n+"đ+"+eh3+"g",mt:n+" đêm + "+eh3+"h muộn"};}
+    return{total:tot,dt:n+" đêm",mt:n+" ngày"};
+  }
+  return{total:t.h1,dt:dt,mt:"?"};
+}
+
+// ========== ROOM CARD PALETTE ==========
+function getRoomPalette(){
+  return {
+    empty:{bg:"linear-gradient(135deg,#f8fafc 0%,#e2e8f0 18%,#ffffff 35%,#cbd5e1 52%,#f1f5f9 68%,#e2e8f0 82%,#ffffff 100%)",txt:"#0f172a",sub:"#475569",border:"rgba(255,255,255,.95)",glow:"0 5px 22px rgba(148,163,184,.55)",chip:"rgba(255,255,255,.7)",chipBd:"rgba(200,210,225,.95)",chipTxt:"#0f172a",txtShadow:"0 1px 0 rgba(255,255,255,.85)",icon:"✦",label:"Trống"},
+    occupied_hourly:{bg:"linear-gradient(135deg,#78350f 0%,#b8860b 15%,#f5d76e 32%,#fbbf24 48%,#d4af37 65%,#78350f 82%,#b8860b 100%)",txt:"#1a1000",sub:"#4a3300",border:"rgba(255,215,100,.95)",glow:"0 7px 26px rgba(184,134,11,.75)",chip:"rgba(0,0,0,.35)",chipBd:"rgba(255,235,140,.6)",chipTxt:"#fff5cc",txtShadow:"0 1px 2px rgba(0,0,0,.5)",icon:"◈",label:"Theo giờ"},
+    occupied_overnight:{bg:"linear-gradient(135deg,#1e1b4b 0%,#4338ca 15%,#818cf8 32%,#a5b4fc 48%,#6366f1 65%,#1e1b4b 82%,#4338ca 100%)",txt:"#eef2ff",sub:"#c7d2fe",border:"rgba(200,210,255,.85)",glow:"0 7px 26px rgba(67,56,202,.7)",chip:"rgba(255,255,255,.22)",chipBd:"rgba(200,210,255,.55)",chipTxt:"#eef2ff",txtShadow:"0 1px 2px rgba(0,0,0,.5)",icon:"☾",label:"Qua đêm"},
+    occupied_daily:{bg:"linear-gradient(135deg,#052e16 0%,#15803d 15%,#4ade80 32%,#86efac 48%,#22c55e 65%,#052e16 82%,#15803d 100%)",txt:"#052e16",sub:"#14532d",border:"rgba(180,255,200,.85)",glow:"0 7px 26px rgba(21,128,61,.7)",chip:"rgba(255,255,255,.55)",chipBd:"rgba(180,255,200,.9)",chipTxt:"#052e16",txtShadow:"0 1px 0 rgba(200,255,220,.85)",icon:"☀",label:"Theo ngày"},
+    occupied_monthly:{bg:"linear-gradient(135deg,#4c0519 0%,#be123c 15%,#fb7185 32%,#fda4af 48%,#e11d48 65%,#4c0519 82%,#be123c 100%)",txt:"#fff1f2",sub:"#fecdd3",border:"rgba(255,200,210,.85)",glow:"0 7px 26px rgba(190,18,60,.7)",chip:"rgba(255,255,255,.22)",chipBd:"rgba(255,200,210,.55)",chipTxt:"#fff1f2",txtShadow:"0 1px 2px rgba(0,0,0,.5)",icon:"★",label:"Theo tháng"},
+    dirty:{bg:"linear-gradient(135deg,#7c2d12 0%,#c2410c 15%,#fb923c 32%,#f97316 48%,#c2410c 65%,#7c2d12 82%,#ea580c 100%)",txt:"#1c0a00",sub:"#4a1a03",border:"rgba(255,200,150,.95)",glow:"0 5px 22px rgba(194,65,12,.7)",chip:"rgba(255,255,255,.55)",chipBd:"rgba(255,220,180,.9)",chipTxt:"#1c0a00",txtShadow:"0 1px 0 rgba(255,220,180,.85)",icon:"⬡",label:"Cần dọn"},
+    booked:{bg:"linear-gradient(135deg,#0c1e3d 0%,#1e3a8a 15%,#3b82f6 32%,#60a5fa 48%,#1e40af 65%,#0c1e3d 82%,#2563eb 100%)",txt:"#eff6ff",sub:"#bfdbfe",border:"rgba(180,210,255,.75)",glow:"0 7px 26px rgba(30,58,138,.7)",chip:"rgba(255,255,255,.2)",chipBd:"rgba(180,210,255,.5)",chipTxt:"#eff6ff",txtShadow:"0 1px 2px rgba(0,0,0,.45)",icon:"◆",label:"Đã đặt"}
+  };
+}
+
+function buildRoomCardHTML(r,now,P){
+  var t=getType(r.typeId,r.branch);var typeName=t?t.name:"?";
+  var pKey=r.status;
+  if(r.status==="occupied")pKey="occupied_"+(r.guestMode||"hourly");
+  var p=P[pKey]||P[r.status]||P.empty;
+  var mid="",bot="";
+  if(r.status==="occupied"){
+    var modeLbl=r.guestMode==="hourly"?"Theo giờ":r.guestMode==="overnight"?"Qua đêm":r.guestMode==="daily"?"Theo ngày":r.guestMode==="monthly"?"Theo tháng":(r.guestMode||"—");
+    var ci=r.guestCheckIn?new Date(r.guestCheckIn):null;
+    var ciStr=ci?ci.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):"—";
+    var dur="";
+    if(ci){var mins=Math.max(0,Math.floor((now-ci)/60000));var hrs=Math.floor(mins/60),dys=Math.floor(hrs/24);dur=dys>0?dys+"n "+(hrs%24)+"g":(hrs>0?hrs+"g "+(mins%60)+"p":mins+"p");}
+    var stayMb=getStayMinibar(r.branch,r.guestCheckIn);
+    var mbTotal=stayMb.reduce(function(a,tt){return a+Number(tt.total||0);},0);
+    var est=0;
+    if(ci&&r.guestMode&&t){try{var g={checkIn:r.guestCheckIn,mode:r.guestMode,customPrice:r.customPrice||0,extraAfterHours:r.extraAfterHours||0,extraRate:r.extraRate||0,extraAfterTime:r.extraAfterTime||''};var b=cb2(g,now,"auto",t,r.branch);est=b.total;}catch(e){}}
+    var grand=est+mbTotal;
+    mid='<div style="font-size:11px;font-weight:700;color:'+p.sub+';display:flex;align-items:center;gap:4px;margin-top:5px"><span>◷</span><span>'+ciStr+' · '+dur+'</span></div>';
+    bot='<div style="margin-top:6px">'
+      +'<div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;color:'+p.sub+'"><span>Phòng</span><span style="font-size:clamp(14px,1.6vw,18px);color:'+p.txt+'">'+f(est)+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;color:'+p.sub+'"><span>Minibar</span><span style="font-size:clamp(14px,1.6vw,18px);color:'+p.txt+'">'+f(mbTotal)+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;padding-top:2px;border-top:1px solid '+p.chipBd+';font-size:8px;font-weight:800;color:'+p.sub+'"><span>TỔNG</span><span style="font-size:clamp(16px,2vw,22px);font-weight:900;color:'+p.txt+'">'+f(grand)+'</span></div>'
+      +'<div style="display:flex;justify-content:flex-end;margin-top:2px"><div style="font-size:clamp(11px,1.2vw,14px);font-weight:800;background:'+p.chip+';border:1px solid '+p.chipBd+';padding:2px 10px;border-radius:20px;color:'+p.chipTxt+'">'+modeLbl+'</div></div>'
+      +'</div>';
+  }else if(r.status==="booked"&&r.guestName){
+    mid='<div style="font-size:11px;font-weight:700;color:'+p.txt+';margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">❖ '+r.guestName+'</div>';
+    bot='<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:5px;margin-top:6px"><div><div style="font-size:8px;font-weight:800;color:'+p.sub+'">ĐÃ CỌC</div><div style="font-size:15px;font-weight:900;color:'+p.txt+'">'+f(r.deposit||0)+'</div></div><div style="font-size:8px;font-weight:800;background:'+p.chip+';border:1px solid '+p.chipBd+';padding:3px 7px;border-radius:20px;color:'+p.chipTxt+'">'+p.label+'</div></div>';
+  }else{
+    bot='<div style="font-size:12px;font-weight:800;color:'+p.txt+';margin-top:6px">'+p.icon+' '+p.label+'</div>';
+  }
+  var note=r.guestNote?'<span style="font-size:12px;margin-left:2px;opacity:.9">✎</span>':'';
+  return '<div onclick="openRm(\''+r.id+'\')" class="room-card" style="background:'+p.bg+';color:'+p.txt+';border:1px solid '+p.border+';box-shadow:'+p.glow+'">'
+    +'<div class="top-gloss"></div>'
+    +'<div class="inner">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px"><div style="min-width:0">'
+    +'<div style="font-size:clamp(16px,2.2vw,22px);font-weight:900;line-height:1;letter-spacing:-.8px;color:'+p.txt+'">'+r.name+'</div>'
+    +'<div style="display:inline-block;margin-top:5px;font-size:8px;font-weight:800;background:'+p.chip+';border:1px solid '+p.chipBd+';padding:2px 7px;border-radius:20px;color:'+p.chipTxt+'">'+typeName+'</div>'
+    +'</div><div style="font-size:16px;color:'+p.txt+'">'+p.icon+note+'</div></div>'
+    +'<div>'+mid+'</div><div>'+bot+'</div>'
+    +'</div></div>';
+}
+
+function rm(){
+  var rs=D.rooms.filter(function(r){return r.branch===cb;});
+  rs.sort(function(a,b){return String(a.name).localeCompare(String(b.name),undefined,{numeric:true});});
+  var now=new Date(),P=getRoomPalette();
+  document.getElementById("grid").innerHTML=rs.map(function(r){return buildRoomCardHTML(r,now,P);}).join("");
+  setTimeout(fitGridToScreen,50);
+}
+
+function renderAllBranches(){
+  var now=new Date(),P=getRoomPalette();
+  var h='<div id="grid3">';
+  for(var b=0;b<3;b++){
+    var rs=D.rooms.filter(function(r){return Number(r.branch)===b;});
+    rs.sort(function(x,y){return String(x.name).localeCompare(String(y.name),undefined,{numeric:true});});
+    h+='<div class="grid3-branch">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-shrink:0">';
+    h+='<div style="color:#e8d5a0;font-weight:800;font-size:13px;cursor:pointer" onclick="br('+b+')">🏨 '+BRANCH_SHORT[b]+'</div>';
+    h+='<div style="font-size:10px;font-weight:700;color:#cbd5e1">Trống '+rs.filter(function(r){return r.status==="empty";}).length+' · Ở '+rs.filter(function(r){return r.status==="occupied";}).length+' · Dọn '+rs.filter(function(r){return r.status==="dirty";}).length+'</div>';
+    h+='</div>';
+    h+='<div class="rooms" style="grid-template-columns:repeat(auto-fill,minmax(135px,1fr))">';
+    if(rs.length===0)h+='<p style="color:#64748b;font-size:12px">Không có phòng</p>';
+    else h+=rs.map(function(r){return buildRoomCardHTML(r,now,P);}).join("");
+    h+='</div></div>';
+  }
+  h+='</div>';
+  var g=document.getElementById("grid");
+  g.style.display="flex";g.style.flexDirection="column";g.style.height="100%";
+  g.innerHTML=h;
+}
+function fitGridToScreen(){
+  var g=document.getElementById("grid");if(!g)return;
+  if(viewAllBranches){
+    g.querySelectorAll(".grid3-branch .rooms").forEach(function(el){fitRoomsContainer(el,8);});
+    return;
+  }
+  fitRoomsContainer(g,10);
+}
+function fitRoomsContainer(container,gap){
+  if(!container)return;
+  var cards=container.querySelectorAll(".room-card"),N=cards.length;
+  if(N===0){container.style.gridTemplateColumns="";return;}
+  var W=container.clientWidth,H=container.clientHeight;
+  if(H<80&&container.parentElement)H=container.parentElement.clientHeight-50;
+  if(W<80||H<80)return;
+  var R=1.618,bestCols=1,bestCardW=0;
+  for(var c=1;c<=N;c++){
+    var rows=Math.ceil(N/c);
+    var wA=(W-(c-1)*gap)/c,hA=(H-(rows-1)*gap)/rows;
+    if(wA<=0||hA<=0)continue;
+    var cw=Math.min(wA,hA*R);
+    if(cw>bestCardW){bestCardW=cw;bestCols=c;}
+  }
+  if(bestCardW<=0)return;
+  var bestRows=Math.ceil(N/bestCols);
+  var wB=(W-(bestCols-1)*gap)/bestCols,hB=(H-(bestRows-1)*gap)/bestRows;
+  if(wB<=hB*R+1)container.style.gridTemplateColumns="repeat("+bestCols+",minmax(0,1fr))";
+  else container.style.gridTemplateColumns="repeat("+bestCols+","+Math.floor(bestCardW)+"px)";
+  container.style.gridAutoRows="auto";container.style.alignContent="center";container.style.justifyContent="center";container.style.gap=gap+"px";
+}
+window.addEventListener("resize",function(){clearTimeout(window._frT);window._frT=setTimeout(fitGridToScreen,120);});
+
+// ========== MINIBAR HELPERS ==========
+function getStayMinibar(branch,guestCheckIn){
+  if(!guestCheckIn)return [];
+  var stayId=new Date(guestCheckIn).getTime();
+  if(isNaN(stayId))return [];
+  return D.minibarTxn.filter(function(t){return Number(t.branch)===Number(branch)&&Number(t.stayId)===stayId&&String(t.status)==='open';});
+}
+
+// ========== MODAL PHÒNG ==========
+function openRm(id){
+  cur=id;var r=getRoom(id);var t=getType(r.typeId,r.branch);
+  document.getElementById("rmT").textContent=r.name+" — "+(t?t.name:"");
+  var b=document.getElementById("rmB");
+  if(r.status==="empty"){
+    if(curPreRoomId!==id){curPreRoomId=id;curPreCheckIn=new Date().toISOString();curPreMbItems=[];}
+    var preCount=curPreMbItems.length;
+    var preTotal=curPreMbItems.reduce(function(a,tt){return a+Number(tt.total||0);},0);
+    var preBadge=preCount>0?'<div class="text-xs text-pink-600 mb-2">🛒 Đã chọn: '+preCount+' món — '+f(preTotal)+'</div>':'';
+    var expFields=U.role==="admin"?'<label class="text-xs text-slate-500">Check-out dự kiến</label><input id="gExpC" type="datetime-local" onchange="calcPreview()" class="w-full border rounded-lg px-3 py-2 mb-1 text-sm"><input id="gExpP" type="number" placeholder="Tiền dự kiến" class="w-full border rounded-lg px-3 py-2 mb-1 text-sm"><div id="previewHint" class="text-xs text-emerald-600 mb-2"></div>':'';
+    b.innerHTML='<div class="bg-blue-50 rounded-lg p-2 mb-2 text-xs">Giờ '+f(t.h1)+' + '+f(t.hN)+'/g · Đêm '+f(t.ob)+'-'+f(t.o8)+' · Ngày '+f(t.dW)+'</div>'
+      +'<select id="gM" onchange="calcPreview()" class="w-full border rounded-lg px-3 py-2 mb-2 text-sm"><option value="hourly">Theo giờ</option><option value="overnight">Qua đêm</option><option value="daily">Theo ngày</option><option value="monthly">Theo tháng</option></select>'
+      +'<input id="gNote" placeholder="Ghi chú" class="w-full border rounded-lg px-3 py-2 mb-2 text-sm">'
+      +'<input id="gDep" type="number" placeholder="Đặt cọc" class="w-full border rounded-lg px-3 py-2 mb-2 text-sm">'
+      +expFields+preBadge
+      +'<button onclick="openMinibarPre()" class="w-full bg-pink-600 text-white rounded-lg py-2 mb-2 text-sm">🛒 Thêm Minibar</button>'
+      +'<button onclick="checkIn()" class="w-full bg-blue-600 text-white rounded-lg py-2">Nhận phòng</button>'
+      +'<button onclick="bk()" class="w-full mt-2 bg-sky-600 text-white rounded-lg py-2 text-sm">Đặt trước</button>';
+  }else if(r.status==="dirty"){
+    if(!r.cleaningStartedAt){
+      b.innerHTML='<button onclick="startCleaning()" class="w-full bg-amber-500 text-white rounded-lg py-2 mb-2">🔌 Bắt đầu dọn (Bật điện)</button>'
+        +'<button onclick="markCleanNoPower()" class="w-full bg-slate-100 text-slate-600 rounded-lg py-2 text-sm">Đã dọn</button>';
+    }else{
+      var start=new Date(r.cleaningStartedAt);
+      var elapsed=Math.floor((Date.now()-start.getTime())/60000);
+      var cfg=(D.branchConfigs||[]).find(function(c){return Number(c.branch)===Number(r.branch);})||{};
+      var limit=cfg.cleaningTimeout||15;
+      var remain=Math.max(0,limit-elapsed);
+      b.innerHTML='<div class="bg-amber-50 border border-amber-300 rounded-lg p-3 mb-3 text-sm">'
+        +'<div class="text-amber-700 font-semibold mb-1">🧹 Đang dọn phòng...</div>'
+        +'<div>Bắt đầu: <b>'+start.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'</b></div>'
+        +'<div class="text-orange-600 mt-1">Tự tắt sau: <b>'+remain+' phút</b> (tối đa '+limit+'p)</div>'
+        +'</div>'
+        +'<button onclick="finishCleaning()" class="w-full bg-emerald-600 text-white rounded-lg py-2 font-semibold">✅ Dọn xong (Tắt điện)</button>';
+    }
+  }else if(r.status==="occupied"){
+    var stayItems=getStayMinibar(r.branch,r.guestCheckIn);
+    var mbTotal=stayItems.reduce(function(a,tt){return a+Number(tt.total);},0);
+    var adminExpected=U.role==="admin"
+      ?(r.expectedCheckout?'<div class="text-sky-600">⏰ Dự kiến trả: '+ft(r.expectedCheckout)+'</div>':'')
+        +(Number(r.expectedPrice)>0?'<div class="text-sky-600">💵 Dự kiến: '+f(r.expectedPrice)+'</div>':'')
+      :'';
+    var mbInfo=stayItems.length>0?'<div class="text-pink-600 mt-1">🛒 Minibar: '+stayItems.length+' món — '+f(mbTotal)+'</div>':'';
+    var info='<div class="bg-slate-50 rounded-lg p-3 mb-2 text-sm"><div>Khách: <b>'+r.guestName+'</b>'+(r.guestPhone?' · '+r.guestPhone:'')+'</div><div>Vào: '+ft(r.guestCheckIn)+' · '+r.guestMode+'</div>'+(r.guestNote?'<div class="text-amber-600 mt-1">📝 '+r.guestNote+'</div>':'')+(Number(r.deposit)>0?'<div class="text-emerald-600">💰 Đã cọc: '+f(r.deposit)+'</div>':'')+adminExpected+mbInfo+'</div>';
+    var adminExtra='';
+    if(U.role==="admin"){
+      adminExtra='<div class="bg-amber-50 border border-amber-300 rounded-lg p-3 mb-2 text-xs"><div class="font-semibold mb-2">⚙️ Điều chỉnh giá</div><label class="block mb-1">Giá thỏa thuận (0 = bảng giá)</label><input id="gCustom" type="number" value="'+(r.customPrice||0)+'" class="w-full border rounded px-2 py-1 mb-2 text-sm"><div class="grid grid-cols-2 gap-2 mb-2"><div><label class="block mb-1">Sau X giờ</label><input id="gExtraH" type="number" value="'+(r.extraAfterHours||0)+'" class="w-full border rounded px-2 py-1 text-sm"></div><div><label class="block mb-1">Giá/giờ</label><input id="gExtraR" type="number" value="'+(r.extraRate||0)+'" class="w-full border rounded px-2 py-1 text-sm"></div></div><label class="block mb-1">Sau mốc thời gian</label><input id="gExtraT" type="datetime-local" value="'+toLocalDT(r.extraAfterTime)+'" class="w-full border rounded px-2 py-1 mb-2 text-sm"><button onclick="savePriceAdjust()" class="w-full bg-amber-600 text-white rounded-lg py-1.5 text-xs">💾 Lưu</button></div>';
+    }
+    var _m=r.guestMode,_ml=_m==='hourly'?'Theo giờ':_m==='overnight'?'Qua đêm':_m==='daily'?'Theo ngày':_m==='monthly'?'Theo tháng':(_m||'—');
+    var modeSwitch=U.role==="admin"?'<div class="bg-indigo-50 border border-indigo-300 rounded-lg p-2 mb-2 text-xs"><div class="font-semibold mb-1">🔄 Đổi loại thuê (hiện: '+_ml+')</div><div class="grid grid-cols-4 gap-1"><button onclick="chMode(\'hourly\')" class="'+(_m==='hourly'?'bg-indigo-600 text-white':'bg-white border')+' rounded py-1.5 text-xs font-semibold">Giờ</button><button onclick="chMode(\'overnight\')" class="'+(_m==='overnight'?'bg-indigo-600 text-white':'bg-white border')+' rounded py-1.5 text-xs font-semibold">Đêm</button><button onclick="chMode(\'daily\')" class="'+(_m==='daily'?'bg-indigo-600 text-white':'bg-white border')+' rounded py-1.5 text-xs font-semibold">Ngày</button><button onclick="chMode(\'monthly\')" class="'+(_m==='monthly'?'bg-indigo-600 text-white':'bg-white border')+' rounded py-1.5 text-xs font-semibold">Tháng</button></div></div>':'';
+    b.innerHTML=info+modeSwitch+adminExtra
+      +'<div class="grid grid-cols-2 gap-2 mb-2"><button onclick="openMinibar(\''+r.id+'\')" class="bg-pink-600 text-white rounded-lg py-2 text-sm">🛒 Minibar</button><button onclick="transfer()" class="bg-purple-600 text-white rounded-lg py-2 text-sm">🔀 Chuyển phòng</button></div>'
+      +'<button onclick="co(\'auto\')" class="w-full bg-red-600 text-white rounded-lg py-2">Trả phòng</button><div id="bill" class="mt-3"></div>';
+  }else{
+    b.innerHTML='<div class="text-sm mb-2">Đặt: <b>'+r.guestName+'</b>'+(r.guestNote?'<div class="text-amber-600 text-xs mt-1">📝 '+r.guestNote+'</div>':'')+(Number(r.deposit)>0?'<div class="text-emerald-600 text-xs">💰 Cọc: '+f(r.deposit)+'</div>':'')+'</div><button onclick="cv()" class="w-full bg-blue-600 text-white rounded-lg py-2">Nhận phòng</button><button onclick="cx()" class="w-full mt-2 bg-red-500 text-white rounded-lg py-2 text-sm">Hủy</button>';
+  }
+  document.getElementById("rm").classList.remove("hidden");
+  document.getElementById("rm").classList.add("flex");
+}
+function closeRm(){inCheckoutView=false;var r=cur?getRoom(cur):null;if(r&&r.status==="empty"){curPreMbItems=[];curPreCheckIn=null;curPreRoomId=null;}document.getElementById("rm").classList.add("hidden");document.getElementById("rm").classList.remove("flex");}
+function savePriceAdjust(){
+  var r=getRoom(cur);if(!r)return;
+  r.customPrice=parseFloat(val("gCustom"))||0;
+  r.extraAfterHours=parseFloat(val("gExtraH"))||0;
+  r.extraRate=parseFloat(val("gExtraR"))||0;
+  r.extraAfterTime=val("gExtraT")?new Date(val("gExtraT")).toISOString():'';
+  refreshRoomGrid();tst("Đã lưu");
+  saveRoom(r);
+}
+function chMode(m){
+  var r=getRoom(cur);if(!r)return;
+  if(r.guestMode===m){tst("Đã ở loại này");return;}
+  r.guestMode=m;
+  saveRoom(r).then(function(res){if(!res.ok){tst("Lỗi");return;}refreshRoomGrid();openRm(cur);});
+}
+function saveRoom(r){return apiPost({action:"updateRoom",room:r}).then(function(res){if(res&&res.ok)refreshRoomGrid();return res;});}
+function calcPreview(){
+  var expC=val("gExpC"),hint=document.getElementById("previewHint");
+  if(hint)hint.textContent="";if(!expC)return;
+  var room=getRoom(cur);if(!room)return;
+  var t=getType(room.typeId,room.branch);if(!t)return;
+  var mode=val("gM"),ci=new Date(),co=new Date(expC);
+  if(co<=ci){if(hint)hint.textContent="⚠ Giờ ra phải sau hiện tại";return;}
+  var g={checkIn:ci.toISOString(),mode:mode};
+  var b=cb2(g,co,"auto",t,room.branch);
+  document.getElementById("gExpP").value=b.total;
+  if(hint)hint.textContent="💡 "+f(b.total)+" ("+b.dt+")";
+}
+
+// ========== CHECKIN / OUT / CLEAN ==========
+function checkIn(){
+  var r=getRoom(cur),m=val("gM");
+  var checkInTime=curPreCheckIn||new Date().toISOString();
+  var preItems=curPreMbItems.slice();
+  r.status="occupied";r.guestName="";r.guestPhone="";r.guestCheckIn=checkInTime;r.guestMode=m;r.guestNote=val("gNote");r.deposit=parseFloat(val("gDep"))||0;
+  r.expectedCheckout=val("gExpC")?new Date(val("gExpC")).toISOString():'';
+  r.expectedPrice=parseFloat(val("gExpP"))||0;
+  r.customPrice=0;r.extraAfterHours=0;r.extraRate=0;r.extraAfterTime="";
+  closeRm();render();tst("Đã nhận "+r.name);
+  saveRoom(r).then(function(res){
+    if(!res.ok){tst("Lỗi lưu");return;}
+    apiPost({action:'controlPower',roomId:r.id,branch:r.branch,on:true,source:'CHECKIN',staff:U.username}).then(function(p){if(p.ok)tst("🟢 Đã bật điện");});
+    if(preItems.length>0){
+      var stayId=new Date(checkInTime).getTime();
+      preItems.forEach(function(it){
+        var row=Object.assign({},it,{stayId:stayId,status:'open'});
+        apiPost({action:"addMinibarTxn",row:row}).then(function(r2){if(r2.ok)D.minibarTxn.push(row);});
+      });
+    }
+  });
+}
+function bk(){/* placeholder for compat */}
+function cv(){
+  var r=getRoom(cur);if(!r)return;
+  r.status="occupied";r.guestCheckIn=new Date().toISOString();r.guestMode=r.guestMode||"hourly";
+  r.customPrice=0;r.extraAfterHours=0;r.extraRate=0;r.extraAfterTime="";
+  closeRm();render();tst("Đã nhận phòng");
+  saveRoom(r).then(function(){apiPost({action:'controlPower',roomId:r.id,branch:r.branch,on:true,source:'CHECKIN',staff:U.username});});
+}
+function cx(){if(!confirm("Hủy?"))return;var r=getRoom(cur);r.status="empty";r.guestName="";r.guestPhone="";r.guestCheckIn="";r.guestMode="";r.guestNote="";r.deposit=0;r.expectedCheckout="";r.expectedPrice=0;r.customPrice=0;r.extraAfterHours=0;r.extraRate=0;r.extraAfterTime="";closeRm();render();saveRoom(r);}
+function startCleaning(){
+  var r=getRoom(cur);if(!r)return;
+  tst("Đang bật điện...");
+  apiPost({action:'startCleaning',roomId:r.id,branch:r.branch,staff:U.username}).then(function(res){
+    if(!res.ok){tst("Lỗi");return;}
+    r.cleaningStartedAt=new Date().toISOString();r.powerOn=true;
+    refreshRoomGrid();openRm(r.id);tst("🔌 Đã bật điện - bắt đầu dọn");
+  });
+}
+function finishCleaning(){
+  var r=getRoom(cur);if(!r)return;
+  apiPost({action:'finishCleaning',roomId:r.id,branch:r.branch,staff:U.username}).then(function(res){
+    if(!res.ok){tst("Lỗi");return;}
+    r.cleaningStartedAt='';r.status='empty';
+    closeRm();render();tst("✅ Đã dọn xong");
+  });
+}
+function markCleanNoPower(){
+  var r=getRoom(cur);if(!r)return;
+  r.status='empty';r.cleaningStartedAt='';
+  saveRoom(r).then(function(){closeRm();render();tst("Đã đánh dấu dọn");});
+}
+function transfer(){
+  trFromId=cur;var r=getRoom(cur);
+  document.getElementById("trFrom").textContent=r.name;
+  var empty=D.rooms.filter(function(x){return x.branch===cb&&x.status==="empty";});
+  if(empty.length===0){tst("Không có phòng trống");return;}
+  document.getElementById("trTo").innerHTML=empty.map(function(x){return '<option value="'+x.id+'">'+x.name+'</option>';}).join("");
+  document.getElementById("tr").classList.remove("hidden");document.getElementById("tr").classList.add("flex");
+}
+function closeTr(){document.getElementById("tr").classList.add("hidden");document.getElementById("tr").classList.remove("flex");}
+function doTr(){
+  var toId=document.getElementById("trTo").value;if(!toId)return;
+  closeTr();closeRm();
+  apiPost({action:"transferRoom",fromId:trFromId,toId:toId}).then(function(r){if(r.ok){tst("Đã chuyển");reload().then(render);}else tst("Lỗi");});
+}
+
+// ========== MINIBAR ==========
+function openMinibar(roomId){
+  var r=getRoom(roomId);if(!r)return;
+  curMbMode='stay';curMbRoom=r.name;curMbBranch=r.branch;curMbStayId=new Date(r.guestCheckIn).getTime();
+  document.getElementById("mbRoom").textContent=r.name;renderMb();
+  document.getElementById("mb").classList.remove("hidden");document.getElementById("mb").classList.add("flex");
+}
+function openMinibarPre(){
+  var r=getRoom(cur);if(!r)return;
+  curMbMode='pre';curMbRoom=r.name;curMbBranch=r.branch;curMbStayId=null;
+  document.getElementById("mbRoom").textContent=r.name;renderMb();
+  document.getElementById("mb").classList.remove("hidden");document.getElementById("mb").classList.add("flex");
+}
+function closeMb(){
+  document.getElementById("mb").classList.add("hidden");document.getElementById("mb").classList.remove("flex");
+  refreshRoomGrid();
+  if(curMbMode==='pre'){curMbMode='stay';if(cur&&!document.getElementById("rm").classList.contains("hidden"))openRm(cur);return;}
+  if(inCheckoutView&&cur&&document.getElementById("bill")&&document.getElementById("bill").innerHTML){co(curMp);}
+  else if(cur&&!document.getElementById("rm").classList.contains("hidden")){openRm(cur);}
+}
+function renderMb(){
+  var items=D.minibarItems.filter(function(m){return Number(m.branch)===Number(curMbBranch);});
+  var stayItems=(curMbMode==='pre')?curPreMbItems:D.minibarTxn.filter(function(t){return Number(t.branch)===Number(curMbBranch)&&Number(t.stayId)===Number(curMbStayId)&&String(t.status)!=='billed';});
+  var stayTotal=stayItems.reduce(function(a,t){return a+Number(t.total);},0);
+  var h='<div class="bg-pink-50 border border-pink-300 rounded-lg p-2 mb-3 text-xs"><b>Đã thêm:</b> '+stayItems.length+' món — Tổng: <b>'+f(stayTotal)+'</b></div>';
+  if(stayItems.length>0){
+    h+='<div class="space-y-1 mb-3 max-h-40 overflow-y-auto">';
+    stayItems.forEach(function(t){h+='<div class="flex justify-between text-sm border-b py-1"><span>'+t.itemName+' × '+t.qty+'</span><span><b>'+f(Number(t.total))+'</b> <button onclick="delMbTxn(\''+t.id+'\')" class="text-red-500 ml-1 font-bold">×</button></span></div>';});
+    h+='</div>';
+  }
+  h+='<h4 class="font-semibold mb-2 text-sm">Thêm món:</h4>';
+  if(items.length===0)h+='<p class="text-xs text-slate-400 py-3 text-center">Chưa có món</p>';
+  else{
+    items.forEach(function(it){h+='<div class="flex gap-2 items-center border rounded-lg p-2 mb-1"><div class="flex-1"><div class="text-sm font-semibold">'+it.name+'</div><div class="text-xs text-slate-500">'+f(Number(it.price))+' / '+it.unit+'</div></div><input id="mbQty_'+it.id+'" type="number" value="1" min="1" class="border rounded w-14 px-1 py-1 text-sm text-center"><button onclick="addMbTxn(\''+it.id+'\')" class="bg-emerald-600 text-white text-xs rounded px-3 py-1.5 font-bold">+</button></div>';});
+  }
+  document.getElementById("mbBody").innerHTML=h;
+}
+function addMbTxn(itemId){
+  var it=D.minibarItems.find(function(m){return String(m.id)===String(itemId);});if(!it)return;
+  var qtyEl=document.getElementById("mbQty_"+itemId);
+  var qty=parseFloat(qtyEl?qtyEl.value:1)||1;if(qty<=0)return;
+  var total=qty*Number(it.price||0);
+  var row={id:"M"+Date.now()+"_"+Math.floor(Math.random()*1000),date:new Date().toISOString(),branch:curMbBranch,room:curMbRoom,stayId:curMbStayId,itemId:it.id,itemName:it.name,qty:qty,unitPrice:Number(it.price)||0,total:total,note:'',status:'open'};
+  if(curMbMode==='pre'){curPreMbItems.push(row);tst("Đã thêm");renderMb();refreshRoomGrid();return;}
+  apiPost({action:"addMinibarTxn",row:row}).then(function(res){
+    if(!res.ok){tst("Lỗi");return;}
+    D.minibarTxn.push(row);tst("Đã thêm");renderMb();refreshRoomGrid();
+  });
+}
+function delMbTxn(id){
+  if(!confirm("Xóa món này?"))return;
+  if(curMbMode==='pre'){curPreMbItems=curPreMbItems.filter(function(t){return String(t.id)!==String(id);});tst("Đã xóa");renderMb();refreshRoomGrid();return;}
+  apiPost({action:"deleteMinibarTxn",id:id}).then(function(res){
+    if(!res.ok){tst("Lỗi");return;}
+    D.minibarTxn=D.minibarTxn.filter(function(t){return String(t.id)!==String(id);});
+    tst("Đã xóa");renderMb();refreshRoomGrid();
+  });
+}
+
+// ========== CHECKOUT ==========
+function co(mp){
+  curMp=mp;inCheckoutView=true;
+  var r=getRoom(cur);var t=getType(r.typeId,r.branch);
+  var g={checkIn:r.guestCheckIn,mode:r.guestMode,customPrice:r.customPrice||0,extraAfterHours:r.extraAfterHours||0,extraRate:r.extraRate||0,extraAfterTime:r.extraAfterTime||''};
+  var b=cb2(g,new Date(),mp,t,r.branch);curRT=b.total;curSvcs=[];curDep=Number(r.deposit)||0;
+  var stayItems=getStayMinibar(r.branch,r.guestCheckIn);
+  var mbTotal=stayItems.reduce(function(a,tt){return a+Number(tt.total);},0);
+  var mbRows=stayItems.map(function(tt){return '<div class="flex justify-between text-xs"><span>🛒 '+tt.itemName+' × '+tt.qty+'</span><span>'+f(Number(tt.total))+'</span></div>';}).join('');
+  document.getElementById("bill").innerHTML='<div class="bg-blue-50 border rounded-lg p-3 text-sm"><div class="flex justify-between"><span>Thời gian</span><b>'+b.dt+'</b></div><div class="flex justify-between"><span>Cách tính</span><b class="text-xs">'+b.mt+'</b></div><div class="flex justify-between text-lg mt-2 pt-2 border-t"><span>Tiền phòng</span><b>'+f(b.total)+'</b></div>'+(mbTotal>0?'<div class="mt-2 pt-2 border-t"><div class="font-semibold text-xs mb-1">🛒 Minibar:</div>'+mbRows+'<div class="flex justify-between text-sm mt-1"><span>Tổng MB</span><b>'+f(mbTotal)+'</b></div></div>':'')+(curDep>0?'<div class="flex justify-between text-emerald-600 mt-1"><span>Đã cọc</span><b>-'+f(curDep)+'</b></div>':'')+'<button onclick="openMinibar(\''+cur+'\')" class="w-full mt-2 bg-pink-600 text-white rounded-lg py-2 text-xs">🛒 Thêm / Sửa Minibar</button><button onclick="openCo()" class="w-full mt-2 bg-emerald-600 text-white rounded-lg py-2">Thêm DV & Thanh toán</button></div>';
+}
+function openCo(){
+  document.getElementById("svcS").innerHTML=D.services.map(function(s){return '<option value="'+s.id+'">'+s.name+' — '+f(s.price)+'</option>';}).join("");
+  document.getElementById("svcL").innerHTML="";document.getElementById("svcT").textContent="";renderSvc();
+  document.getElementById("co").classList.remove("hidden");document.getElementById("co").classList.add("flex");
+}
+function addSvc(){var id=document.getElementById("svcS").value;var s=D.services.find(function(x){return x.id===id;});if(!s)return;curSvcs.push(s);renderSvc();}
+function renderSvc(){
+  var h=curSvcs.map(function(s,i){return '<div class="flex justify-between text-sm bg-slate-50 rounded px-2 py-1"><span>'+s.name+'</span><span>'+f(s.price)+' <button onclick="rmSvc('+i+')" class="text-red-500">×</button></span></div>';}).join("");
+  document.getElementById("svcL").innerHTML=h||'<p class="text-xs text-slate-400">Chưa có</p>';
+  var t=curSvcs.reduce(function(a,s){return a+Number(s.price);},0);
+  var r=getRoom(cur);
+  var stayItems=r?getStayMinibar(r.branch,r.guestCheckIn):[];
+  var mbTotal=stayItems.reduce(function(a,tt){return a+Number(tt.total);},0);
+  var fin=curRT+t+mbTotal-curDep;
+  document.getElementById("svcT").innerHTML='DV: '+f(t)+'<br>Phòng: '+f(curRT)+'<br>'+(mbTotal>0?'Minibar: '+f(mbTotal)+'<br>':'')+(curDep>0?'Cọc: -'+f(curDep)+'<br>':'')+'<span class="text-emerald-600">Còn lại: '+f(fin)+'</span>';
+}
+function rmSvc(i){curSvcs.splice(i,1);renderSvc();}
+function closeCo(){document.getElementById("co").classList.add("hidden");document.getElementById("co").classList.remove("flex");}
+function okCo(){
+  var r=getRoom(cur);
+  var st=curSvcs.reduce(function(a,s){return a+Number(s.price);},0);
+  var stayItems=getStayMinibar(r.branch,r.guestCheckIn);
+  var mbTotal=stayItems.reduce(function(a,tt){return a+Number(tt.total);},0);
+  var serviceTotal=st+mbTotal;
+  var tot=curRT+serviceTotal;
+  var svcsCopy=curSvcs.slice(),depCopy=curDep,roomName=r.name;
+  var stayId=new Date(r.guestCheckIn).getTime();
+  var _nowIso=new Date().toISOString();
+  var guestNoteStr=r.guestNote||'';
+  var revRow={date:_nowIso,branch:r.branch,room:roomName,roomTotal:curRT,serviceTotal:serviceTotal,minibarTotal:mbTotal,checkIn:r.guestCheckIn||'',checkOut:_nowIso,staffOut:U.username,note:guestNoteStr};
+  r.status="dirty";r.guestName="";r.guestPhone="";r.guestCheckIn="";r.guestMode="";r.guestNote="";r.deposit=0;r.expectedCheckout="";r.expectedPrice=0;r.customPrice=0;r.extraAfterHours=0;r.extraRate=0;r.extraAfterTime="";
+  D.minibarTxn.forEach(function(tt){if(Number(tt.stayId)===Number(stayId)&&String(tt.status)==='open')tt.status='billed';});
+  closeCo();closeRm();
+  inv(roomName,curRT,svcsCopy,st,tot,depCopy,stayItems,mbTotal);
+  render();
+  apiPost({action:"checkoutRoom",room:r,row:revRow,stayId:stayId}).then(function(res){
+    if(!res.ok){tst("Lỗi");reload().then(render);return;}
+    apiPost({action:'controlPower',roomId:r.id,branch:r.branch,on:false,source:'CHECKOUT',staff:U.username}).then(function(p){if(p.ok)tst("⚫ Đã tắt điện");});
+  });
+}
+function inv(room,rt,svcs,st,tot,dep,mbItems,mbTotal){
+  mbItems=mbItems||[];mbTotal=mbTotal||0;
+  var rows=svcs.map(function(s){return '<div class="flex justify-between text-sm"><span>'+s.name+'</span><span>'+f(s.price)+'</span></div>';}).join("");
+  var mbRows=mbItems.map(function(tt){return '<div class="flex justify-between text-sm"><span>🛒 '+tt.itemName+' × '+tt.qty+'</span><span>'+f(Number(tt.total))+'</span></div>';}).join("");
+  var fin=tot-dep;
+  document.getElementById("invC").innerHTML='<div class="text-center mb-3"><h3 class="font-bold">HÓA ĐƠN</h3><p class="text-xs text-slate-500">'+new Date().toLocaleString("vi-VN")+'</p></div><div class="text-sm mb-2">Phòng: <b>'+room+'</b></div><div class="flex justify-between text-sm border-b pb-1"><span>Tiền phòng</span><b>'+f(rt)+'</b></div>'+rows+(mbRows?'<div class="mt-1 pt-1 border-t"><div class="text-xs font-semibold">🛒 Minibar:</div>'+mbRows+'</div>':'')+(dep>0?'<div class="flex justify-between text-sm text-emerald-600 mt-1"><span>Đã cọc</span><b>-'+f(dep)+'</b></div>':'')+'<div class="flex justify-between font-bold mt-2 pt-2 border-t text-lg"><span>CÒN LẠI</span><span>'+f(fin)+'</span></div><div class="flex gap-2 mt-4"><button onclick="window.print()" class="flex-1 bg-blue-600 text-white rounded-lg py-2 text-sm">In</button><button onclick="closeInv()" class="flex-1 bg-slate-200 rounded-lg py-2 text-sm">Đóng</button></div>';
+  document.getElementById("inv").classList.remove("hidden");document.getElementById("inv").classList.add("flex");
+}
+function closeInv(){document.getElementById("inv").classList.add("hidden");document.getElementById("inv").classList.remove("flex");}
+
+// ========== REPORT ==========
+function fmtHM(iso){if(!iso)return'—';var d=new Date(iso);if(isNaN(d.getTime()))return'—';return d.toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});}
+function histTable(revs){
+  if(!revs||revs.length===0)return'<p class="text-sm text-slate-400">Chưa có</p>';
+  var h='<table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-100"><th class="border px-1 py-1">Vào</th><th class="border px-1 py-1">Ra</th><th class="border px-1 py-1">Phòng</th><th class="border px-1 py-1 text-right">Phòng</th><th class="border px-1 py-1 text-right">DV</th><th class="border px-1 py-1">Ghi chú</th><th class="border px-1 py-1">NV</th><th class="border px-1 py-1 text-right">Tổng</th></tr></thead><tbody>';
+  revs.forEach(function(r){
+    var roomF=Number(r.roomTotal)||0,serviceF=Number(r.serviceTotal)||0;
+    var totalF=roomF+serviceF;if(totalF===0&&r.total)totalF=Number(r.total);
+    var noteStr=r.note||r.guestNote||'';if(!noteStr.trim())noteStr='—';
+    h+='<tr><td class="border px-1 py-1 whitespace-nowrap">'+fmtHM(r.checkIn)+'</td><td class="border px-1 py-1 whitespace-nowrap">'+fmtHM(r.checkOut||r.date)+'</td><td class="border px-1 py-1 font-semibold">'+r.room+'</td><td class="border px-1 py-1 text-right text-blue-700">'+f(roomF)+'</td><td class="border px-1 py-1 text-right text-pink-600">'+f(serviceF)+'</td><td class="border px-1 py-1 max-w-[120px] truncate">'+noteStr+'</td><td class="border px-1 py-1">'+(r.staffOut||'—')+'</td><td class="border px-1 py-1 text-right font-bold text-emerald-600">'+f(totalF)+'</td></tr>';
+  });
+  return h+'</tbody></table>';
+}
+function reports(){
+  var isAdmin=U.role==="admin",bf=isAdmin?cb:parseInt(U.branch);
+  document.getElementById("repTitle").textContent=isAdmin?"Báo cáo & Bàn giao ca":"Bàn giao ca";
+  var h='';
+  if(isAdmin){
+    var today=new Date().toDateString();
+    var tr=D.revenue.filter(function(r){return r.branch===bf&&new Date(r.date).toDateString()===today;});
+    var tt=tr.reduce(function(a,r){return a+Number(r.roomTotal||0)+Number(r.serviceTotal||0);},0);
+    h+='<div class="grid grid-cols-2 gap-3 mb-3"><div class="bg-blue-50 rounded-xl p-3"><div class="text-xs">Doanh thu hôm nay</div><div class="text-2xl font-bold">'+f(tt)+'</div></div></div>';
+  }
+  h+='<div class="bg-slate-50 rounded-xl p-3 mb-3"><div class="font-semibold mb-2">🔒 Chốt ca</div><select id="sn" class="border rounded-lg px-2 py-1.5 text-sm w-full mb-2"><option>Ca ngày (8-18h)</option><option>Ca đêm (18-8h)</option></select><input id="ss" placeholder="NV bàn giao" class="border rounded-lg px-2 py-1.5 text-sm w-full mb-2"><button onclick="closeShift()" class="w-full bg-red-600 text-white rounded-lg py-2">Chốt ca</button></div>';
+  var rev=isAdmin?D.revenue.filter(function(r){return r.branch===bf;}).slice(-30).reverse():D.revenue.filter(function(r){return r.branch===bf&&new Date(r.date)>=new Date(Date.now()-86400000);}).reverse();
+  h+='<h4 class="font-semibold mt-3 mb-2">📜 Lịch sử GD</h4><div class="space-y-1 max-h-72 overflow-y-auto">'+histTable(rev)+'</div>';
+  document.getElementById("repB").innerHTML=h;
+  document.getElementById("rep").classList.remove("hidden");document.getElementById("rep").classList.add("flex");
+}
+function closeShift(){
+  var sn=val("sn"),st=val("ss")||"NV";var bf=U.role==="admin"?cb:parseInt(U.branch);var now=new Date();
+  var start=new Date(now.getTime()-24*3600000),end=now;
+  var revs=D.revenue.filter(function(r){return r.branch===bf&&new Date(r.date)>=start&&new Date(r.date)<=end;});
+  if(revs.length===0){tst("Không có GD");return;}
+  var tot=revs.reduce(function(a,r){return a+(Number(r.roomTotal)||0)+(Number(r.serviceTotal)||0);},0);
+  apiPost({action:"addShift",row:{closedAt:new Date().toISOString(),branch:bf,shiftName:sn,staff:st,total:tot,count:revs.length}}).then(function(r){
+    if(!r.ok){tst("Lỗi");return;}
+    tst("Đã chốt ca — "+f(tot));
+    closeRep();
+  });
+}
+function closeRep(){document.getElementById("rep").classList.add("hidden");document.getElementById("rep").classList.remove("flex");}
+
+// ========== SETTINGS ==========
+function settings(){if(U.role!=="admin"){tst("Chỉ admin");return;}renderSet();document.getElementById("set").classList.remove("hidden");document.getElementById("set").classList.add("flex");}
+function closeSet(){document.getElementById("set").classList.add("hidden");document.getElementById("set").classList.remove("flex");}
+function renderSet(){
+  var h='';
+  h+='<h4 class="font-semibold mb-2">🔐 Đổi mật khẩu</h4><div class="bg-blue-50 rounded-lg p-3 mb-4"><select id="pwdUser" class="border rounded px-2 py-1.5 text-sm w-full mb-2">';
+  D.users.forEach(function(u){h+='<option value="'+u.username+'">'+u.username+' ('+u.role+')</option>';});
+  h+='</select><input id="pwdNew" placeholder="Mật khẩu mới (>=4)" class="border rounded px-2 py-1.5 text-sm w-full mb-2"><button onclick="changePwd()" class="w-full bg-blue-600 text-white rounded-lg py-2">Đổi</button></div>';
+  h+='<h4 class="font-semibold mb-2 mt-4">⏰ Khung giờ qua đêm — '+BRANCH_NAMES[cb]+'</h4><div class="bg-slate-50 rounded-lg p-3 mb-4 flex gap-2">';
+  var sH=getNightStartHour(cb),eH=getMorningHour(cb);
+  h+='<div class="flex-1"><label class="text-xs">Mốc 1</label><select id="nightStartSel" class="border rounded px-2 py-1.5 text-sm w-full">';
+  for(var hr=6;hr<=10;hr++)h+='<option value="'+hr+'" '+(sH===hr?'selected':'')+'>'+hr+'h</option>';
+  h+='</select></div><div class="flex-1"><label class="text-xs">Mốc 2</label><select id="morningHourSel" class="border rounded px-2 py-1.5 text-sm w-full">';
+  for(var hr2=8;hr2<=14;hr2++)h+='<option value="'+hr2+'" '+(eH===hr2?'selected':'')+'>'+hr2+'h</option>';
+  h+='</select></div></div><button onclick="saveBothHours()" class="w-full bg-indigo-600 text-white rounded-lg py-2 text-sm mb-4">💾 Lưu 2 mốc giờ</button>';
+  h+='<h4 class="font-semibold mb-2">🏷️ Loại phòng & Giá</h4>';
+  var fields=[['h1','Giờ đầu'],['hN','Giờ thêm'],['ob','Đêm<8h'],['o8','Đêm 8-12h'],['oA','Giờ đêm+'],['dW','Ngày'],['dS','T7'],['dC','CN'],['mT','Tháng']];
+  D.types.forEach(function(t){
+    h+='<div class="border rounded-xl p-3 mb-3"><div class="flex gap-2 mb-2"><input value="'+t.name+'" onchange="renType(\''+t.id+'\',this.value)" class="font-semibold border rounded px-2 py-1 text-sm flex-1"><button onclick="delType(\''+t.id+'\')" class="text-red-500 text-xs">Xóa</button></div><table class="w-full text-xs"><thead><tr class="bg-slate-100"><th class="border px-1 py-1">Giá</th><th class="border px-1 py-1">Mặc định</th><th class="border px-1 py-1">'+BRANCH_SHORT[0]+'</th><th class="border px-1 py-1">'+BRANCH_SHORT[1]+'</th><th class="border px-1 py-1">'+BRANCH_SHORT[2]+'</th></tr></thead><tbody>';
+    fields.forEach(function(fd){
+      var k=fd[0],lb=fd[1];var dv=(t[k]!==undefined&&t[k]!==null)?t[k]:'';
+      h+='<tr><td class="px-1 py-1 border">'+lb+'</td><td class="px-1 py-1 border"><input type="number" value="'+dv+'" onchange="upd(\''+t.id+'\',\''+k+'\',parseInt(this.value)||0)" class="w-full border rounded px-1 py-0.5 text-right text-xs bg-slate-50"></td>';
+      for(var b=0;b<3;b++)h+='<td class="px-1 py-1 border">'+cellB(b,t,k)+'</td>';
+      h+='</tr>';
+    });
+    h+='</tbody></table></div>';
+  });
+  h+='<button onclick="addType()" class="bg-emerald-600 text-white text-sm rounded-lg px-3 py-1.5 mb-4">+ Thêm loại phòng</button>';
+  h+='<h4 class="font-semibold mb-2 mt-2">🚪 Phòng — '+BRANCH_NAMES[cb]+'</h4><div class="flex gap-2 mb-2"><input id="newRoomName" placeholder="P15" class="flex-1 border rounded-lg px-2 py-1.5 text-sm"><select id="newRoomType" class="border rounded-lg px-2 py-1.5 text-sm">';
+  D.types.forEach(function(t){h+='<option value="'+t.id+'">'+t.name+'</option>';});
+  h+='</select><button onclick="addRoom()" class="bg-blue-600 text-white text-sm rounded-lg px-3">+</button></div>';
+  D.rooms.filter(function(r){return r.branch===cb;}).forEach(function(r){
+    h+='<div class="flex items-center gap-2 border rounded-lg p-2 text-sm mb-1"><b class="w-12">'+r.name+'</b><select onchange="asgType(\''+r.id+'\',this.value)" class="flex-1 border rounded px-1 py-1 text-xs">';
+    D.types.forEach(function(t){h+='<option value="'+t.id+'" '+(t.id===r.typeId?'selected':'')+'>'+t.name+'</option>';});
+    h+='</select><button onclick="delRoom(\''+r.id+'\')" class="text-red-500 text-xs">Xóa</button></div>';
+  });
+  h+='<h4 class="font-semibold mb-2 mt-4">🛒 Minibar — '+BRANCH_NAMES[cb]+'</h4><div class="flex gap-2 mb-2 flex-wrap"><input id="mbNewName" placeholder="Tên món" class="flex-1 border rounded-lg px-2 py-1.5 text-sm min-w-[140px]"><input id="mbNewUnit" placeholder="ĐVT" value="chai" class="border rounded-lg px-2 py-1.5 text-sm w-20"><input id="mbNewPrice" type="number" placeholder="Giá" class="border rounded-lg px-2 py-1.5 text-sm w-24"><button onclick="addMbItem()" class="bg-pink-600 text-white text-sm rounded-lg px-3">+</button></div>';
+  var mbItems=D.minibarItems.filter(function(m){return Number(m.branch)===Number(cb);});
+  mbItems.forEach(function(it){h+='<div class="flex items-center gap-2 border rounded-lg p-2 text-sm mb-1"><input value="'+it.name+'" onchange="updMbField(\''+it.id+'\',\'name\',this.value)" class="flex-1 border rounded px-2 py-0.5 text-sm"><input value="'+it.unit+'" onchange="updMbField(\''+it.id+'\',\'unit\',this.value)" class="border rounded px-1 py-0.5 text-xs w-14"><input type="number" value="'+it.price+'" onchange="updMbField(\''+it.id+'\',\'price\',this.value)" class="border rounded px-1 py-0.5 text-right text-xs w-24"><button onclick="delMbItem(\''+it.id+'\')" class="text-red-500 text-xs">Xóa</button></div>';});
+  h+='<h4 class="font-semibold mb-2 mt-6 border-t pt-4 text-amber-600">⚡ Điện & Aptomat Tuya — '+BRANCH_NAMES[cb]+'</h4>';
+  var cfg=(D.branchConfigs||[]).find(function(c){return Number(c.branch)===Number(cb);})||{};
+  h+='<div class="bg-slate-50 rounded-lg p-3 mb-3 text-sm"><div class="font-semibold mb-2 text-xs">Cấu hình dọn phòng</div><div class="flex gap-2 mb-2"><div class="flex-1"><label class="text-xs">Thời gian dọn tối đa (phút)</label><input type="number" id="cfgCleaningTime" value="'+(cfg.cleaningTimeout||15)+'" class="w-full border rounded px-2 py-1 text-sm"></div></div><button onclick="savePowerCfg()" class="w-full bg-amber-600 text-white rounded-lg py-1.5 text-xs font-semibold">💾 Lưu cấu hình</button></div>';
+  h+='<table class="w-full text-xs border-collapse mb-4"><thead><tr class="bg-slate-100"><th class="border px-2 py-1">Phòng</th><th class="border px-2 py-1">Device ID</th><th class="border px-2 py-1">Trạng thái</th><th class="border px-2 py-1">Test</th></tr></thead><tbody>';
+  D.rooms.filter(function(r){return r.branch===cb;}).forEach(function(r){
+    h+='<tr><td class="border px-2 py-1 font-bold">'+r.name+'</td><td class="border px-2 py-1"><input value="'+(r.tuyaDeviceId||'')+'" onchange="saveRoomDevice(\''+r.id+'\',this.value)" class="w-full border rounded px-1 py-0.5 text-xs" placeholder="ID Tuya"></td><td class="border px-2 py-1 text-center font-bold">'+(r.powerOn?'🟢 ON':'⚫ OFF')+'</td><td class="border px-2 py-1 text-center whitespace-nowrap"><button onclick="testPower(\''+r.id+'\',true)" class="bg-emerald-500 text-white rounded px-2 py-1 text-[10px] mr-1">Bật</button><button onclick="testPower(\''+r.id+'\',false)" class="bg-red-500 text-white rounded px-2 py-1 text-[10px]">Tắt</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById("setB").innerHTML=h;
+}
+function cellB(branch,t,k){var bp=getBranchPrice(branch,t.id);var v=(bp&&bp[k]!==''&&bp[k]!==null&&bp[k]!==undefined)?bp[k]:'';return '<input type="number" value="'+v+'" placeholder="'+t[k]+'" onchange="updBranchPrice('+branch+',\''+t.id+'\',\''+k+'\',this.value)" class="w-full border rounded px-1 py-0.5 text-right text-xs placeholder:text-slate-300">';}
+function updBranchPrice(branch,typeId,key,value){
+  var bp=getBranchPrice(branch,typeId);
+  var row={branch:Number(branch),typeId:typeId,h1:'',hN:'',ob:'',o8:'',oA:'',dW:'',dS:'',dC:'',mT:''};
+  if(bp){['h1','hN','ob','o8','oA','dW','dS','dC','mT'].forEach(function(k){row[k]=bp[k];});}
+  var num=Number(value);row[key]=(value===''||isNaN(num))?'':num;
+  var allEmpty=['h1','hN','ob','o8','oA','dW','dS','dC','mT'].every(function(k){return row[k]===''||row[k]===null||row[k]===undefined;});
+  apiPost({action:allEmpty?'deleteBranchPrice':'updateBranchPrice',row:row,branch:Number(branch),typeId:typeId}).then(function(r){
+    if(!r.ok)return;
+    if(allEmpty)D.branchPrices=D.branchPrices.filter(function(x){return !(Number(x.branch)===Number(branch)&&String(x.typeId)===String(typeId));});
+    else{var ex=getBranchPrice(branch,typeId);if(ex)Object.assign(ex,row);else{D.branchPrices.push(row);}}
+    if(Number(branch)===cb)render();
+    renderSet();tst('Đã lưu');
+  });
+}
+function changePwd(){var u=document.getElementById("pwdUser").value;var p=document.getElementById("pwdNew").value;if(!p||p.length<4){tst(">=4 ký tự");return;}apiPost({action:"updatePassword",username:u,newPassword:p}).then(function(r){if(r.ok){tst("Đã đổi");reload().then(renderSet);}});}
+function renType(id,n){var t=D.types.find(function(x){return x.id===id;});if(!t)return;t.name=n.trim()||t.name;apiPost({action:"updateType",type:t}).then(function(){render();});}
+function upd(id,k,v){var t=D.types.find(function(x){return x.id===id;});if(!t)return;t[k]=v;apiPost({action:"updateType",type:t});}
+function addType(){var n=prompt("Tên loại phòng mới:");if(!n)return;var t={id:"t"+Date.now(),name:n,h1:90000,hN:20000,ob:200000,o8:250000,oA:20000,dW:320000,dS:350000,dC:320000,mT:3000000};apiPost({action:"addType",type:t}).then(function(){reload().then(function(){renderSet();render();});});}
+function delType(id){if(D.types.length<=1){tst("Cần ít nhất 1");return;}if(!confirm("Xóa?"))return;var fb=D.types.filter(function(x){return x.id!==id;})[0].id;apiPost({action:"deleteType",id:id,fallbackId:fb}).then(function(){reload().then(function(){renderSet();render();});});}
+function asgType(roomId,typeId){var r=getRoom(roomId);if(!r)return;r.typeId=typeId;saveRoom(r);}
+function addRoom(){
+  var n=val("newRoomName"),t=document.getElementById("newRoomType").value;
+  if(!n){tst("Nhập số phòng");return;}
+  var r={id:"B"+(cb+1)+"-"+Date.now(),name:n,typeId:t,status:"empty",guestName:"",guestPhone:"",guestCheckIn:"",guestMode:"",guestNote:"",deposit:0,expectedCheckout:"",expectedPrice:0,customPrice:0,extraAfterHours:0,extraRate:0,extraAfterTime:"",tuyaDeviceId:"",powerOn:false,powerUpdatedAt:"",cleaningStartedAt:""};
+  apiPost({action:"addRoom",room:r}).then(function(){reload().then(function(){renderSet();render();tst("Đã thêm");});});
+}
+function delRoom(id){var r=getRoom(id);if(!r)return;if(r.status==="occupied"){tst("Phòng có khách");return;}if(!confirm("Xóa?"))return;apiPost({action:"deleteRoom",id:id}).then(function(){reload().then(function(){renderSet();render();});});}
+function addMbItem(){var n=val("mbNewName"),u=val("mbNewUnit")||'cái',p=parseFloat(val("mbNewPrice"))||0;if(!n){tst("Nhập tên");return;}var row={id:"MB"+Date.now(),name:n,unit:u,branch:cb,price:p};apiPost({action:"addMinibarItem",row:row}).then(function(r){if(!r.ok)return;D.minibarItems.push(row);tst("Đã thêm");renderSet();});}
+function updMbField(id,key,v){var it=D.minibarItems.find(function(m){return String(m.id)===String(id);});if(!it)return;it[key]=(key==='price')?(parseFloat(v)||0):v;apiPost({action:"updateMinibarItem",row:it});}
+function delMbItem(id){if(!confirm("Xóa?"))return;apiPost({action:"deleteMinibarItem",id:id}).then(function(r){if(!r.ok)return;D.minibarItems=D.minibarItems.filter(function(m){return String(m.id)!==String(id);});tst("Đã xóa");renderSet();});}
+function saveBothHours(){
+  var ns=Number(val('nightStartSel'))||8,mh=Number(val('morningHourSel'))||12;
+  apiPost({action:"updateBranchConfig",row:{branch:cb,nightStartHour:ns,morningHour:mh}}).then(function(res){
+    if(!res.ok)return;
+    var cfg=(D.branchConfigs||[]).find(function(x){return Number(x.branch)===Number(cb);});
+    if(cfg){cfg.nightStartHour=ns;cfg.morningHour=mh;}else D.branchConfigs.push({branch:cb,nightStartHour:ns,morningHour:mh});
+    tst("Đã lưu giờ");renderSet();
+  });
+}
+function savePowerCfg(){
+  var tv=Number(val('cfgCleaningTime'))||15;
+  apiPost({action:'updateBranchConfig',row:{branch:cb,cleaningTimeout:tv}}).then(function(res){
+    if(!res.ok)return;
+    var ex=(D.branchConfigs||[]).find(function(c){return Number(c.branch)===Number(cb);});
+    if(ex)ex.cleaningTimeout=tv;else D.branchConfigs.push({branch:cb,cleaningTimeout:tv});
+    tst("Đã lưu");
+  });
+}
+function saveRoomDevice(roomId,deviceId){var r=getRoom(roomId);if(!r)return;r.tuyaDeviceId=String(deviceId||'').trim();saveRoom(r).then(function(){tst("Đã gán");});}
+function testPower(roomId,on){
+  var r=getRoom(roomId);if(!r)return;tst("Đang gửi...");
+  apiPost({action:'controlPower',roomId:roomId,branch:r.branch,on:on,source:'MANUAL',staff:U.username}).then(function(res){
+    if(res&&res.ok){tst(on?"🟢 Đã bật":"⚫ Đã tắt");r.powerOn=on;renderSet();}
+    else tst("⚠ "+(res&&res.error?res.error:'Lỗi'));
+  });
+}
+
+// ========== EXPENSES ==========
+function expenses(){if(U.role!=="admin"){tst("Chỉ admin");return;}renderExp();document.getElementById("exp").classList.remove("hidden");document.getElementById("exp").classList.add("flex");}
+function closeExp(){document.getElementById("exp").classList.add("hidden");document.getElementById("exp").classList.remove("flex");}
+function getAllCats(){var all=DEFAULT_CATS.slice();(D.expenseCats||[]).forEach(function(c){var n=c.name||c;if(all.indexOf(n)<0)all.push(n);});return all;}
+function renderExp(){
+  document.getElementById("expBranch").textContent=BRANCH_NAMES[cb];
+  var exps=D.expenses.filter(function(e){return Number(e.branch)===Number(cb);}).slice().reverse();
+  var now=new Date();
+  var thisMonth=exps.filter(function(e){var d=new Date(e.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+  var totalMonth=thisMonth.reduce(function(a,e){return a+Number(e.amount);},0);
+  var cats=getAllCats();
+  var h='<div class="bg-red-50 rounded-xl p-3 mb-3"><div class="text-xs">Tổng chi phí tháng</div><div class="text-2xl font-bold text-red-600">'+f(totalMonth)+'</div></div>';
+  h+='<div class="bg-slate-50 rounded-xl p-3 mb-3"><div class="font-semibold mb-2">➕ Thêm chi phí</div><div class="grid grid-cols-2 gap-2 mb-2"><select id="expCat" class="border rounded-lg px-2 py-2 text-sm">'+cats.map(function(c){return '<option>'+c+'</option>';}).join('')+'</select><input id="expAmt" type="number" placeholder="Số tiền" class="border rounded-lg px-2 py-2 text-sm"></div><input id="expNote" placeholder="Ghi chú" class="w-full border rounded-lg px-2 py-2 text-sm mb-2"><button onclick="addExpense()" class="w-full bg-red-600 text-white rounded-lg py-2 text-sm">Lưu</button></div>';
+  h+='<h4 class="font-semibold mb-2">📋 Gần đây</h4><div class="space-y-1 max-h-72 overflow-y-auto">';
+  if(exps.length===0)h+='<p class="text-sm text-slate-400">Chưa có</p>';
+  else exps.slice(0,50).forEach(function(e){h+='<div class="flex justify-between items-center border rounded-lg p-2 text-sm"><div class="flex-1"><div><b>'+e.category+'</b> — <span class="text-red-600 font-semibold">'+f(Number(e.amount))+'</span></div><div class="text-xs text-slate-500">'+new Date(e.date).toLocaleString('vi-VN')+(e.note?' — '+e.note:'')+'</div></div><button onclick="delExpense(\''+e.id+'\')" class="text-red-500 text-xs ml-2">Xóa</button></div>';});
+  h+='</div>';
+  document.getElementById("expBody").innerHTML=h;
+}
+function addExpense(){var cat=document.getElementById("expCat").value;var amt=parseFloat(document.getElementById("expAmt").value)||0;var note=document.getElementById("expNote").value.trim();if(amt<=0){tst("Nhập số tiền");return;}var row={id:"E"+Date.now(),date:new Date().toISOString(),branch:cb,category:cat,amount:amt,note:note};apiPost({action:"addExpense",row:row}).then(function(r){if(!r.ok)return;D.expenses.push(row);tst("Đã lưu");renderExp();});}
+function delExpense(id){if(!confirm("Xóa?"))return;apiPost({action:"deleteExpense",id:id}).then(function(r){if(!r.ok)return;D.expenses=D.expenses.filter(function(e){return String(e.id)!==String(id);});tst("Đã xóa");renderExp();});}
+
+// ========== BOOKINGS ==========
+function bookings(){
+  document.getElementById('bkBranch').textContent=BRANCH_NAMES[cb];
+  _bkTab='upcoming';
+  renderBookings();
+  document.getElementById('bk').classList.remove('hidden');
+  document.getElementById('bk').classList.add('flex');
+}
+function closeBk(){document.getElementById('bk').classList.add('hidden');document.getElementById('bk').classList.remove('flex');}
+function bkSwitchTab(t){_bkTab=t;renderBookings();}
+function renderBookings(){
+  var isAdmin=(U&&U.role==='admin');
+  var bks=(D.bookings||[]).filter(function(b){return Number(b.branch)===Number(cb);});
+  var upcoming=bks.filter(function(b){return String(b.status)==='confirmed';});
+  var checkedin=bks.filter(function(b){return String(b.status)==='checkedin';});
+  var history=bks.filter(function(b){return String(b.status)==='cancelled'||String(b.status)==='completed';});
+  upcoming.sort(function(a,b){return new Date(a.bookIn)-new Date(b.bookIn);});
+  checkedin.sort(function(a,b){return new Date(a.bookIn)-new Date(b.bookIn);});
+  history.sort(function(a,b){return new Date(b.bookIn)-new Date(a.bookIn);});
+  var h='';
+  if(isAdmin){
+    h+='<div class="bg-slate-50 rounded-xl p-3 mb-3"><div class="font-semibold mb-2">➕ Tạo đơn đặt phòng</div>';
+    h+='<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">';
+    h+='<select id="bkRoom" class="border rounded-lg px-2 py-2 text-sm">';
+    D.rooms.filter(function(r){return Number(r.branch)===Number(cb);}).forEach(function(r){h+='<option value="'+r.id+'">'+r.name+'</option>';});
+    h+='</select>';
+    h+='<input id="bkName" placeholder="Tên khách" class="border rounded-lg px-2 py-2 text-sm">';
+    h+='<input id="bkPhone" placeholder="SĐT" class="border rounded-lg px-2 py-2 text-sm">';
+    h+='<select id="bkMode" class="border rounded-lg px-2 py-2 text-sm"><option value="overnight">Qua đêm</option><option value="daily">Theo ngày</option><option value="hourly">Theo giờ</option><option value="monthly">Theo tháng</option></select>';
+    h+='<input id="bkIn" type="datetime-local" class="border rounded-lg px-2 py-2 text-sm" title="Nhận phòng">';
+    h+='<input id="bkOut" type="datetime-local" class="border rounded-lg px-2 py-2 text-sm" title="Trả phòng">';
+    h+='<input id="bkDep" type="number" placeholder="Cọc" class="border rounded-lg px-2 py-2 text-sm">';
+    h+='<input id="bkPrice" type="number" placeholder="Giá dự kiến" class="border rounded-lg px-2 py-2 text-sm">';
+    h+='</div>';
+    h+='<input id="bkNote" placeholder="Ghi chú" class="w-full border rounded-lg px-2 py-2 text-sm mb-2">';
+    h+='<button onclick="saveBooking()" class="w-full bg-sky-600 text-white rounded-lg py-2 text-sm font-semibold">💾 Lưu đặt phòng</button></div>';
+  }else{
+    h+='<div class="bg-blue-50 border border-blue-200 rounded-lg p-2 mb-3 text-xs text-blue-700">👁 Bạn chỉ được xem danh sách đặt phòng. Muốn thêm/sửa/hủy vui lòng liên hệ Admin.</div>';
+  }
+  h+='<div class="flex gap-2 mb-3">';
+  h+='<button onclick="bkSwitchTab(\'upcoming\')" class="'+(_bkTab==='upcoming'?'bg-blue-600 text-white':'bg-slate-200')+' px-3 py-1.5 rounded-lg text-xs">🕒 Sắp đến ('+upcoming.length+')</button>';
+  h+='<button onclick="bkSwitchTab(\'checkedin\')" class="'+(_bkTab==='checkedin'?'bg-blue-600 text-white':'bg-slate-200')+' px-3 py-1.5 rounded-lg text-xs">🏨 Đang ở ('+checkedin.length+')</button>';
+  h+='<button onclick="bkSwitchTab(\'history\')" class="'+(_bkTab==='history'?'bg-blue-600 text-white':'bg-slate-200')+' px-3 py-1.5 rounded-lg text-xs">📜 Đã hủy/Xong ('+history.length+')</button>';
+  h+='</div>';
+  var list=_bkTab==='checkedin'?checkedin:(_bkTab==='history'?history:upcoming);
+  h+='<table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-100"><th class="border px-2 py-1">Phòng</th><th class="border px-2 py-1">Khách</th><th class="border px-2 py-1">SĐT</th><th class="border px-2 py-1">Nhận</th><th class="border px-2 py-1">Trả</th><th class="border px-2 py-1">Loại</th><th class="border px-2 py-1 text-right">Cọc</th><th class="border px-2 py-1">Trạng thái</th>'+(isAdmin?'<th class="border px-2 py-1">Thao tác</th>':'')+'</tr></thead><tbody>';
+  if(list.length===0){
+    h+='<tr><td colspan="'+(isAdmin?9:8)+'" class="text-center text-slate-400 py-3">Không có đơn</td></tr>';
+  }else{
+    list.forEach(function(b){
+      var stLabel=b.status==='confirmed'?'Đã đặt':(b.status==='checkedin'?'Đang ở':(b.status==='cancelled'?'Đã hủy':'Đã trả phòng'));
+      var stColor=b.status==='cancelled'?'text-red-500':(b.status==='checkedin'?'text-emerald-600':(b.status==='completed'?'text-slate-400':'text-sky-600'));
+      h+='<tr>';
+      h+='<td class="border px-2 py-1 font-bold">'+(b.roomName||'')+'</td>';
+      h+='<td class="border px-2 py-1">'+(b.guestName||'')+'</td>';
+      h+='<td class="border px-2 py-1">'+(b.guestPhone||'—')+'</td>';
+      h+='<td class="border px-2 py-1">'+ft(b.bookIn)+'</td>';
+      h+='<td class="border px-2 py-1">'+ft(b.bookOut)+'</td>';
+      h+='<td class="border px-2 py-1">'+b.mode+'</td>';
+      h+='<td class="border px-2 py-1 text-right">'+f(b.deposit)+'</td>';
+      h+='<td class="border px-2 py-1 font-semibold '+stColor+'">'+stLabel+'</td>';
+      if(isAdmin){
+        h+='<td class="border px-2 py-1 whitespace-nowrap">';
+        if(String(b.status)==='confirmed'){
+          h+='<button onclick="doCheckInBooking(\''+b.id+'\')" class="bg-emerald-600 text-white rounded px-2 py-1 text-[10px] mr-1">Nhận phòng</button>';
+          h+='<button onclick="doCancelBooking(\''+b.id+'\')" class="bg-red-500 text-white rounded px-2 py-1 text-[10px]">Hủy</button>';
+        }else{
+          h+='<span class="text-slate-400">—</span>';
+        }
+        h+='</td>';
+      }
+      h+='</tr>';
+    });
+  }
+  h+='</tbody></table>';
+  document.getElementById('bkBody').innerHTML=h;
+}
+function saveBooking(){
+  if(U.role!=='admin'){tst('Chỉ admin');return;}
+  var roomId=val('bkRoom'),room=getRoom(roomId),bookIn=val('bkIn'),bookOut=val('bkOut');
+  if(!room||!bookIn||!bookOut){tst('Nhập đủ');return;}
+  if(new Date(bookOut)<=new Date(bookIn)){tst('Giờ trả phải sau giờ nhận');return;}
+  var row={branch:cb,roomId:roomId,roomName:room.name,guestName:val('bkName'),guestPhone:val('bkPhone'),bookIn:new Date(bookIn).toISOString(),bookOut:new Date(bookOut).toISOString(),mode:val('bkMode'),deposit:parseFloat(val('bkDep'))||0,expectedPrice:parseFloat(val('bkPrice'))||0,note:val('bkNote'),staff:U.username};
+  apiPost({action:'addBooking',row:row,staff:U.username}).then(function(res){
+    if(!res.ok){tst('Lỗi: '+res.error);return;}
+    D.bookings.push(res.data);tst('Đã lưu');renderBookings();render();
+  });
+}
+function doCancelBooking(id){
+  if(U.role!=='admin'){tst('Chỉ admin');return;}
+  if(!confirm('Hủy?'))return;
+  apiPost({action:'cancelBooking',id:id,staff:U.username}).then(function(res){
+    if(!res.ok){tst('Lỗi');return;}
+    var bk=(D.bookings||[]).find(function(b){return String(b.id)===String(id);});
+    if(bk)bk.status='cancelled';tst('Đã hủy');renderBookings();
+  });
+}
+function doCheckInBooking(id){
+  if(U.role!=='admin'){tst('Chỉ admin');return;}
+  var bk=(D.bookings||[]).find(function(b){return String(b.id)===String(id);});
+  if(!bk)return;
+  var room=getRoom(bk.roomId);
+  if(!room){tst('Không tìm thấy phòng');return;}
+  if(!confirm('Nhận phòng '+room.name+' cho '+(bk.guestName||'')+'?'))return;
+  apiPost({action:'checkInBooking',bookingId:bk.id,room:room,staff:U.username}).then(function(res){
+    if(!res.ok){tst('Lỗi');return;}
+    bk.status='checkedin';
+    room.status='occupied';room.guestName=bk.guestName||'';room.guestPhone=bk.guestPhone||'';
+    room.guestCheckIn=new Date().toISOString();room.guestMode=bk.mode||'overnight';room.guestNote=bk.note||'';
+    room.deposit=Number(bk.deposit)||0;room.expectedCheckout=bk.bookOut||'';room.expectedPrice=Number(bk.expectedPrice)||0;
+    tst('Đã nhận phòng');renderBookings();render();
+  });
+}
+
+// ========== ANALYTICS (placeholder) ==========
+function analytics(){
+  if(U.role!=="admin"){tst("Chỉ admin");return;}
+  document.getElementById('anaBody').innerHTML='<p class="text-sm text-slate-500">Biểu đồ doanh thu sẽ hiển thị khi có dữ liệu.</p>';
+  document.getElementById('ana').classList.remove('hidden');
+  document.getElementById('ana').classList.add('flex');
+}
+function closeAna(){document.getElementById('ana').classList.add('hidden');document.getElementById('ana').classList.remove('flex');}
+
+// ========== INIT ==========
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',autoLoginFromStorage);
+}else{
+  autoLoginFromStorage();
+}
+</script>
+</body>
+</html>
