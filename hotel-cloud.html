@@ -938,7 +938,6 @@ function renderBookings(){
     h+='<div class="font-semibold mb-2">'+formTitle+'</div>';
     h+='<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">';
 
-    // Select phòng
     h+='<select id="bkRoom" class="border rounded-lg px-2 py-2 text-sm">';
     var foundOpt=false;
     D.rooms.filter(function(r){return Number(r.branch)===Number(cb);}).forEach(function(r){
@@ -954,7 +953,6 @@ function renderBookings(){
     h+='<input id="bkName" placeholder="Tên khách" value="'+(editBk?escAttr(editBk.guestName):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
     h+='<input id="bkPhone" placeholder="SĐT" value="'+(editBk?escAttr(editBk.guestPhone):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
 
-    // Select mode
     h+='<select id="bkMode" class="border rounded-lg px-2 py-2 text-sm">';
     [['overnight','Qua đêm'],['daily','Theo ngày'],['hourly','Theo giờ'],['monthly','Theo tháng']].forEach(function(mo){
       var isSel = editBk && String(editBk.mode)===mo[0];
@@ -968,7 +966,7 @@ function renderBookings(){
     h+='<input id="bkPrice" type="number" placeholder="Giá dự kiến" value="'+(editBk?(Number(editBk.expectedPrice)||0):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
 
     h+='</div>';
-    h+='<input id="bkNote" placeholder="Ghi chú" value="'+(editBk?escAttr(editBk.note):'')+'" class="w-full border rounded-lg px-2 py-2 text-sm mb-2">';
+    h+='<textarea id="bkNote" rows="2" placeholder="Ghi chú (có thể nhập nhiều dòng)" class="w-full border rounded-lg px-2 py-2 text-sm mb-2">'+(editBk?escAttr(editBk.note):'')+'</textarea>';
 
     if(editBk){
       h+='<div class="flex gap-2">';
@@ -990,14 +988,32 @@ function renderBookings(){
   h+='</div>';
 
   var list=_bkTab==='checkedin'?checkedin:(_bkTab==='history'?history:upcoming);
-  h+='<table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-100"><th class="border px-2 py-1">Phòng</th><th class="border px-2 py-1">Khách</th><th class="border px-2 py-1">SĐT</th><th class="border px-2 py-1">Nhận</th><th class="border px-2 py-1">Trả</th><th class="border px-2 py-1">Loại</th><th class="border px-2 py-1 text-right">Cọc</th><th class="border px-2 py-1">Trạng thái</th>'+(isAdmin?'<th class="border px-2 py-1">Thao tác</th>':'')+'</tr></thead><tbody>';
+
+  // ==== BẢNG CÓ THÊM CỘT GIÁ DỰ KIẾN & GHI CHÚ ====
+  h+='<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">';
+  h+='<thead><tr class="bg-slate-100">'
+    +'<th class="border px-2 py-1">Phòng</th>'
+    +'<th class="border px-2 py-1">Khách</th>'
+    +'<th class="border px-2 py-1">SĐT</th>'
+    +'<th class="border px-2 py-1">Nhận</th>'
+    +'<th class="border px-2 py-1">Trả</th>'
+    +'<th class="border px-2 py-1">Loại</th>'
+    +'<th class="border px-2 py-1 text-right">Cọc</th>'
+    +'<th class="border px-2 py-1 text-right">Giá dự kiến</th>'
+    +'<th class="border px-2 py-1">Ghi chú</th>'
+    +'<th class="border px-2 py-1">Trạng thái</th>'
+    +(isAdmin?'<th class="border px-2 py-1">Thao tác</th>':'')
+    +'</tr></thead><tbody>';
+
   if(list.length===0){
-    h+='<tr><td colspan="'+(isAdmin?9:8)+'" class="text-center text-slate-400 py-3">Không có đơn</td></tr>';
+    h+='<tr><td colspan="'+(isAdmin?11:10)+'" class="text-center text-slate-400 py-3">Không có đơn</td></tr>';
   }else{
     list.forEach(function(b){
       var stLabel=b.status==='confirmed'?'Đã đặt':(b.status==='checkedin'?'Đang ở':(b.status==='cancelled'?'Đã hủy':'Đã trả phòng'));
       var stColor=b.status==='cancelled'?'text-red-500':(b.status==='checkedin'?'text-emerald-600':(b.status==='completed'?'text-slate-400':'text-sky-600'));
       var isEditing = _bkEditId && String(_bkEditId)===String(b.id);
+      var noteText = b.note ? escAttr(b.note) : '—';
+      var priceText = (Number(b.expectedPrice)||0) > 0 ? f(b.expectedPrice) : '—';
       h+='<tr'+(isEditing?' style="background:#fef3c7"':'')+'>';
       h+='<td class="border px-2 py-1 font-bold">'+escAttr(b.roomName||'')+'</td>';
       h+='<td class="border px-2 py-1">'+escAttr(b.guestName||'')+'</td>';
@@ -1006,6 +1022,8 @@ function renderBookings(){
       h+='<td class="border px-2 py-1">'+ft(b.bookOut)+'</td>';
       h+='<td class="border px-2 py-1">'+b.mode+'</td>';
       h+='<td class="border px-2 py-1 text-right">'+f(b.deposit)+'</td>';
+      h+='<td class="border px-2 py-1 text-right text-sky-700 font-semibold">'+priceText+'</td>';
+      h+='<td class="border px-2 py-1 text-amber-700 whitespace-normal break-words min-w-[220px] max-w-[380px]">'+noteText+'</td>';
       h+='<td class="border px-2 py-1 font-semibold '+stColor+'">'+stLabel+'</td>';
       if(isAdmin){
         h+='<td class="border px-2 py-1 whitespace-nowrap">';
@@ -1021,10 +1039,9 @@ function renderBookings(){
       h+='</tr>';
     });
   }
-  h+='</tbody></table>';
+  h+='</tbody></table></div>';
   document.getElementById('bkBody').innerHTML=h;
 }
-
 function saveBooking(){
   if(U.role!=='admin'){tst('Chỉ admin');return;}
   var roomId=val('bkRoom');
