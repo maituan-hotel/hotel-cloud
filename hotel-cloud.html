@@ -886,15 +886,39 @@ function addExpense(){var cat=document.getElementById("expCat").value;var amt=pa
 function delExpense(id){if(!confirm("Xóa?"))return;apiPost({action:"deleteExpense",id:id}).then(function(r){if(!r.ok)return;D.expenses=D.expenses.filter(function(e){return String(e.id)!==String(id);});tst("Đã xóa");renderExp();});}
 
 // ========== BOOKINGS ==========
+var _bkEditId = null;
+function escAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
 function bookings(){
+  _bkEditId = null;
   document.getElementById('bkBranch').textContent=BRANCH_NAMES[cb];
   _bkTab='upcoming';
   renderBookings();
   document.getElementById('bk').classList.remove('hidden');
   document.getElementById('bk').classList.add('flex');
 }
-function closeBk(){document.getElementById('bk').classList.add('hidden');document.getElementById('bk').classList.remove('flex');}
+function closeBk(){
+  _bkEditId = null;
+  document.getElementById('bk').classList.add('hidden');
+  document.getElementById('bk').classList.remove('flex');
+}
 function bkSwitchTab(t){_bkTab=t;renderBookings();}
+
+function editBooking(id){
+  if(U.role!=='admin'){tst('Chỉ admin được sửa đơn');return;}
+  var bk=(D.bookings||[]).find(function(b){return String(b.id)===String(id);});
+  if(!bk){tst('Không tìm thấy đơn');return;}
+  if(String(bk.status)!=='confirmed'){tst('Chỉ sửa đơn chưa nhận phòng');return;}
+  _bkEditId = String(id);
+  renderBookings();
+  var formEl = document.getElementById('bkForm');
+  if(formEl && formEl.scrollIntoView) formEl.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function cancelEditBooking(){
+  _bkEditId = null;
+  renderBookings();
+}
+
 function renderBookings(){
   var isAdmin=(U&&U.role==='admin');
   var bks=(D.bookings||[]).filter(function(b){return Number(b.branch)===Number(cb);});
@@ -904,31 +928,67 @@ function renderBookings(){
   upcoming.sort(function(a,b){return new Date(a.bookIn)-new Date(b.bookIn);});
   checkedin.sort(function(a,b){return new Date(a.bookIn)-new Date(b.bookIn);});
   history.sort(function(a,b){return new Date(b.bookIn)-new Date(a.bookIn);});
+
+  var editBk = _bkEditId ? (D.bookings||[]).find(function(b){return String(b.id)===String(_bkEditId);}) : null;
+
   var h='';
   if(isAdmin){
-    h+='<div class="bg-slate-50 rounded-xl p-3 mb-3"><div class="font-semibold mb-2">➕ Tạo đơn đặt phòng</div>';
+    var formTitle = editBk ? ('✏️ Sửa đơn đặt phòng — ' + editBk.id) : '➕ Tạo đơn đặt phòng';
+    h+='<div id="bkForm" class="bg-slate-50 rounded-xl p-3 mb-3'+(editBk?' ring-2 ring-amber-400':'')+'">';
+    h+='<div class="font-semibold mb-2">'+formTitle+'</div>';
     h+='<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">';
+
+    // Select phòng
     h+='<select id="bkRoom" class="border rounded-lg px-2 py-2 text-sm">';
-    D.rooms.filter(function(r){return Number(r.branch)===Number(cb);}).forEach(function(r){h+='<option value="'+r.id+'">'+r.name+'</option>';});
+    var foundOpt=false;
+    D.rooms.filter(function(r){return Number(r.branch)===Number(cb);}).forEach(function(r){
+      var isSel = editBk && String(editBk.roomId)===String(r.id);
+      if(isSel) foundOpt=true;
+      h+='<option value="'+escAttr(r.id)+'"'+(isSel?' selected':'')+'>'+escAttr(r.name)+'</option>';
+    });
+    if(editBk && !foundOpt){
+      h+='<option value="'+escAttr(editBk.roomId)+'" selected>'+escAttr(editBk.roomName||'?')+' (đã xóa?)</option>';
+    }
     h+='</select>';
-    h+='<input id="bkName" placeholder="Tên khách" class="border rounded-lg px-2 py-2 text-sm">';
-    h+='<input id="bkPhone" placeholder="SĐT" class="border rounded-lg px-2 py-2 text-sm">';
-    h+='<select id="bkMode" class="border rounded-lg px-2 py-2 text-sm"><option value="overnight">Qua đêm</option><option value="daily">Theo ngày</option><option value="hourly">Theo giờ</option><option value="monthly">Theo tháng</option></select>';
-    h+='<input id="bkIn" type="datetime-local" class="border rounded-lg px-2 py-2 text-sm" title="Nhận phòng">';
-    h+='<input id="bkOut" type="datetime-local" class="border rounded-lg px-2 py-2 text-sm" title="Trả phòng">';
-    h+='<input id="bkDep" type="number" placeholder="Cọc" class="border rounded-lg px-2 py-2 text-sm">';
-    h+='<input id="bkPrice" type="number" placeholder="Giá dự kiến" class="border rounded-lg px-2 py-2 text-sm">';
+
+    h+='<input id="bkName" placeholder="Tên khách" value="'+(editBk?escAttr(editBk.guestName):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
+    h+='<input id="bkPhone" placeholder="SĐT" value="'+(editBk?escAttr(editBk.guestPhone):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
+
+    // Select mode
+    h+='<select id="bkMode" class="border rounded-lg px-2 py-2 text-sm">';
+    [['overnight','Qua đêm'],['daily','Theo ngày'],['hourly','Theo giờ'],['monthly','Theo tháng']].forEach(function(mo){
+      var isSel = editBk && String(editBk.mode)===mo[0];
+      h+='<option value="'+mo[0]+'"'+(isSel?' selected':'')+'>'+mo[1]+'</option>';
+    });
+    h+='</select>';
+
+    h+='<input id="bkIn" type="datetime-local" title="Nhận phòng" value="'+(editBk&&editBk.bookIn?toLocalDT(editBk.bookIn):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
+    h+='<input id="bkOut" type="datetime-local" title="Trả phòng" value="'+(editBk&&editBk.bookOut?toLocalDT(editBk.bookOut):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
+    h+='<input id="bkDep" type="number" placeholder="Cọc" value="'+(editBk?(Number(editBk.deposit)||0):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
+    h+='<input id="bkPrice" type="number" placeholder="Giá dự kiến" value="'+(editBk?(Number(editBk.expectedPrice)||0):'')+'" class="border rounded-lg px-2 py-2 text-sm">';
+
     h+='</div>';
-    h+='<input id="bkNote" placeholder="Ghi chú" class="w-full border rounded-lg px-2 py-2 text-sm mb-2">';
-    h+='<button onclick="saveBooking()" class="w-full bg-sky-600 text-white rounded-lg py-2 text-sm font-semibold">💾 Lưu đặt phòng</button></div>';
+    h+='<input id="bkNote" placeholder="Ghi chú" value="'+(editBk?escAttr(editBk.note):'')+'" class="w-full border rounded-lg px-2 py-2 text-sm mb-2">';
+
+    if(editBk){
+      h+='<div class="flex gap-2">';
+      h+='<button onclick="saveBooking()" class="flex-1 bg-sky-600 text-white rounded-lg py-2 text-sm font-semibold">💾 Cập nhật đơn</button>';
+      h+='<button onclick="cancelEditBooking()" class="bg-slate-200 rounded-lg px-4 py-2 text-sm">Hủy sửa</button>';
+      h+='</div>';
+    }else{
+      h+='<button onclick="saveBooking()" class="w-full bg-sky-600 text-white rounded-lg py-2 text-sm font-semibold">💾 Lưu đặt phòng</button>';
+    }
+    h+='</div>';
   }else{
     h+='<div class="bg-blue-50 border border-blue-200 rounded-lg p-2 mb-3 text-xs text-blue-700">👁 Bạn chỉ được xem danh sách đặt phòng. Muốn thêm/sửa/hủy vui lòng liên hệ Admin.</div>';
   }
+
   h+='<div class="flex gap-2 mb-3">';
   h+='<button onclick="bkSwitchTab(\'upcoming\')" class="'+(_bkTab==='upcoming'?'bg-blue-600 text-white':'bg-slate-200')+' px-3 py-1.5 rounded-lg text-xs">🕒 Sắp đến ('+upcoming.length+')</button>';
   h+='<button onclick="bkSwitchTab(\'checkedin\')" class="'+(_bkTab==='checkedin'?'bg-blue-600 text-white':'bg-slate-200')+' px-3 py-1.5 rounded-lg text-xs">🏨 Đang ở ('+checkedin.length+')</button>';
   h+='<button onclick="bkSwitchTab(\'history\')" class="'+(_bkTab==='history'?'bg-blue-600 text-white':'bg-slate-200')+' px-3 py-1.5 rounded-lg text-xs">📜 Đã hủy/Xong ('+history.length+')</button>';
   h+='</div>';
+
   var list=_bkTab==='checkedin'?checkedin:(_bkTab==='history'?history:upcoming);
   h+='<table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-100"><th class="border px-2 py-1">Phòng</th><th class="border px-2 py-1">Khách</th><th class="border px-2 py-1">SĐT</th><th class="border px-2 py-1">Nhận</th><th class="border px-2 py-1">Trả</th><th class="border px-2 py-1">Loại</th><th class="border px-2 py-1 text-right">Cọc</th><th class="border px-2 py-1">Trạng thái</th>'+(isAdmin?'<th class="border px-2 py-1">Thao tác</th>':'')+'</tr></thead><tbody>';
   if(list.length===0){
@@ -937,10 +997,11 @@ function renderBookings(){
     list.forEach(function(b){
       var stLabel=b.status==='confirmed'?'Đã đặt':(b.status==='checkedin'?'Đang ở':(b.status==='cancelled'?'Đã hủy':'Đã trả phòng'));
       var stColor=b.status==='cancelled'?'text-red-500':(b.status==='checkedin'?'text-emerald-600':(b.status==='completed'?'text-slate-400':'text-sky-600'));
-      h+='<tr>';
-      h+='<td class="border px-2 py-1 font-bold">'+(b.roomName||'')+'</td>';
-      h+='<td class="border px-2 py-1">'+(b.guestName||'')+'</td>';
-      h+='<td class="border px-2 py-1">'+(b.guestPhone||'—')+'</td>';
+      var isEditing = _bkEditId && String(_bkEditId)===String(b.id);
+      h+='<tr'+(isEditing?' style="background:#fef3c7"':'')+'>';
+      h+='<td class="border px-2 py-1 font-bold">'+escAttr(b.roomName||'')+'</td>';
+      h+='<td class="border px-2 py-1">'+escAttr(b.guestName||'')+'</td>';
+      h+='<td class="border px-2 py-1">'+escAttr(b.guestPhone||'—')+'</td>';
       h+='<td class="border px-2 py-1">'+ft(b.bookIn)+'</td>';
       h+='<td class="border px-2 py-1">'+ft(b.bookOut)+'</td>';
       h+='<td class="border px-2 py-1">'+b.mode+'</td>';
@@ -950,6 +1011,7 @@ function renderBookings(){
         h+='<td class="border px-2 py-1 whitespace-nowrap">';
         if(String(b.status)==='confirmed'){
           h+='<button onclick="doCheckInBooking(\''+b.id+'\')" class="bg-emerald-600 text-white rounded px-2 py-1 text-[10px] mr-1">Nhận phòng</button>';
+          h+='<button onclick="editBooking(\''+b.id+'\')" class="bg-amber-500 text-white rounded px-2 py-1 text-[10px] mr-1">✏️ Sửa</button>';
           h+='<button onclick="doCancelBooking(\''+b.id+'\')" class="bg-red-500 text-white rounded px-2 py-1 text-[10px]">Hủy</button>';
         }else{
           h+='<span class="text-slate-400">—</span>';
@@ -962,40 +1024,92 @@ function renderBookings(){
   h+='</tbody></table>';
   document.getElementById('bkBody').innerHTML=h;
 }
+
 function saveBooking(){
   if(U.role!=='admin'){tst('Chỉ admin');return;}
-  var roomId=val('bkRoom'),room=getRoom(roomId),bookIn=val('bkIn'),bookOut=val('bkOut');
-  if(!room||!bookIn||!bookOut){tst('Nhập đủ');return;}
+  var roomId=val('bkRoom');
+  var room=getRoom(roomId);
+  var bookIn=val('bkIn'), bookOut=val('bkOut');
+  if(!room){tst('Không tìm thấy phòng');return;}
+  if(!bookIn||!bookOut){tst('Nhập đủ giờ nhận và trả');return;}
   if(new Date(bookOut)<=new Date(bookIn)){tst('Giờ trả phải sau giờ nhận');return;}
-  var row={branch:cb,roomId:roomId,roomName:room.name,guestName:val('bkName'),guestPhone:val('bkPhone'),bookIn:new Date(bookIn).toISOString(),bookOut:new Date(bookOut).toISOString(),mode:val('bkMode'),deposit:parseFloat(val('bkDep'))||0,expectedPrice:parseFloat(val('bkPrice'))||0,note:val('bkNote'),staff:U.username};
-  apiPost({action:'addBooking',row:row,staff:U.username}).then(function(res){
-    if(!res.ok){tst('Lỗi: '+res.error);return;}
-    D.bookings.push(res.data);tst('Đã lưu');renderBookings();render();
-  });
+
+  var row={
+    branch:cb,
+    roomId:roomId,
+    roomName:room.name,
+    guestName:val('bkName'),
+    guestPhone:val('bkPhone'),
+    bookIn:new Date(bookIn).toISOString(),
+    bookOut:new Date(bookOut).toISOString(),
+    mode:val('bkMode'),
+    deposit:parseFloat(val('bkDep'))||0,
+    expectedPrice:parseFloat(val('bkPrice'))||0,
+    note:val('bkNote'),
+    staff:U.username
+  };
+
+  if(_bkEditId){
+    row.id = _bkEditId;
+    apiPost({action:'updBooking',row:row,staff:U.username}).then(function(res){
+      if(!res.ok){tst('Lỗi: '+res.error);return;}
+      var idx=(D.bookings||[]).findIndex(function(b){return String(b.id)===String(_bkEditId);});
+      if(idx>-1){
+        var merged=Object.assign({}, D.bookings[idx], row, res.data||{});
+        D.bookings[idx]=merged;
+      }
+      _bkEditId=null;
+      tst('Đã cập nhật đơn đặt phòng');
+      renderBookings();
+      render();
+    });
+  }else{
+    apiPost({action:'addBooking',row:row,staff:U.username}).then(function(res){
+      if(!res.ok){tst('Lỗi: '+res.error);return;}
+      D.bookings.push(res.data);
+      tst('Đã lưu đặt phòng');
+      renderBookings();
+      render();
+    });
+  }
 }
+
 function doCancelBooking(id){
   if(U.role!=='admin'){tst('Chỉ admin');return;}
-  if(!confirm('Hủy?'))return;
+  if(!confirm('Hủy đơn đặt phòng này?'))return;
   apiPost({action:'cancelBooking',id:id,staff:U.username}).then(function(res){
-    if(!res.ok){tst('Lỗi');return;}
+    if(!res.ok){tst('Lỗi: '+res.error);return;}
     var bk=(D.bookings||[]).find(function(b){return String(b.id)===String(id);});
-    if(bk)bk.status='cancelled';tst('Đã hủy');renderBookings();
+    if(bk)bk.status='cancelled';
+    if(_bkEditId && String(_bkEditId)===String(id)) _bkEditId=null;
+    tst('Đã hủy đơn');
+    renderBookings();
   });
 }
+
 function doCheckInBooking(id){
   if(U.role!=='admin'){tst('Chỉ admin');return;}
   var bk=(D.bookings||[]).find(function(b){return String(b.id)===String(id);});
   if(!bk)return;
   var room=getRoom(bk.roomId);
   if(!room){tst('Không tìm thấy phòng');return;}
-  if(!confirm('Nhận phòng '+room.name+' cho '+(bk.guestName||'')+'?'))return;
+  if(!confirm('Nhận phòng '+room.name+' cho '+(bk.guestName||'')+' và bật điện?'))return;
   apiPost({action:'checkInBooking',bookingId:bk.id,room:room,staff:U.username}).then(function(res){
-    if(!res.ok){tst('Lỗi');return;}
+    if(!res.ok){tst('Lỗi: '+res.error);return;}
     bk.status='checkedin';
-    room.status='occupied';room.guestName=bk.guestName||'';room.guestPhone=bk.guestPhone||'';
-    room.guestCheckIn=new Date().toISOString();room.guestMode=bk.mode||'overnight';room.guestNote=bk.note||'';
-    room.deposit=Number(bk.deposit)||0;room.expectedCheckout=bk.bookOut||'';room.expectedPrice=Number(bk.expectedPrice)||0;
-    tst('Đã nhận phòng');renderBookings();render();
+    room.status='occupied';
+    room.guestName=bk.guestName||'';
+    room.guestPhone=bk.guestPhone||'';
+    room.guestCheckIn=new Date().toISOString();
+    room.guestMode=bk.mode||'overnight';
+    room.guestNote=bk.note||'';
+    room.deposit=Number(bk.deposit)||0;
+    room.expectedCheckout=bk.bookOut||'';
+    room.expectedPrice=Number(bk.expectedPrice)||0;
+    if(_bkEditId && String(_bkEditId)===String(id)) _bkEditId=null;
+    tst('Đã nhận phòng và bật điện');
+    renderBookings();
+    render();
   });
 }
 
