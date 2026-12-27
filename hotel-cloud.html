@@ -9,8 +9,8 @@
 @media print{body *{visibility:hidden}#inv,#inv *{visibility:visible}#inv{position:absolute;left:0;top:0;width:100%;background:#fff}#inv button{display:none}}
 body{background:#0a0a0a;background-image:radial-gradient(ellipse at top,#1a1410 0%,#0a0a0a 60%)}
 #app header{background:linear-gradient(135deg,#1a1a1a 0%,#0d0d0d 100%)!important;border-bottom:1px solid rgba(212,175,55,.3);box-shadow:0 4px 20px rgba(0,0,0,.5)}
-#app header span,#app header .font-bold{color:#e8d5a0!important}
-#app header button:not(.bg-blue-600){background:rgba(212,175,55,.12)!important;color:#e8d5a0!important;border:1px solid rgba(212,175,55,.3)!important}
+#app header span,#app header 			.font-bold{color:#e8d5a0!important}
+#app header button:not(.bd-blue-600){background:rgba(212,175,55,.12)!important;color:#e8d5a0!important;border:1px solid rgba(212,175,55,.3)!important}
 #app header button:not(.bg-blue-600):hover{background:rgba(212,175,55,.25)!important}
 #app header #b0.bg-blue-600,#app header #b1.bg-blue-600,#app header #b2.bg-blue-600{background:linear-gradient(135deg,#d4af37,#b8860b)!important;color:#1a1a1a!important;border:1px solid rgba(255,215,0,.5)!important;font-weight:800!important;box-shadow:0 2px 12px rgba(212,175,55,.5)}
 #stats>div{background:linear-gradient(135deg,rgba(30,30,30,.85),rgba(15,15,15,.85))!important;border:1px solid rgba(212,175,55,.25)!important;backdrop-filter:blur(12px);box-shadow:0 4px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(212,175,55,.15)}
@@ -27,7 +27,114 @@ body{background:#0a0a0a;background-image:radial-gradient(ellipse at top,#1a1410 
 #grid3{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;width:100%;height:100%;min-height:0}
 .grid3-branch{background:linear-gradient(135deg,rgba(25,25,25,.92),rgba(12,12,12,.92));border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:8px;min-width:0;display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
 .grid3-branch .rooms{display:grid;gap:8px;flex:1;min-height:0;overflow-y:auto;align-content:start;padding-bottom:8px}
-</style></head>
+/* ===== HÓA ĐƠN NHIỆT 80MM ===== */
+#invC.thermal-paper {
+  width: 76mm;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #fff;
+  color: #000;
+  font-family: Arial, "Courier New", sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 6px 4px;
+}
+#invC.thermal-paper h3 { margin: 0 0 2px; font-size: 15px; font-weight: 800; text-align: center; }
+#invC.thermal-paper .shop-name { font-size: 14px; font-weight: 800; text-align: center; margin-bottom: 2px; }
+#invC.thermal-paper .branch-name { font-size: 11px; text-align: center; margin-bottom: 4px; }
+#invC.thermal-paper .divider { border-top: 1px dashed #000; margin: 5px 0; }
+#invC.thermal-paper .divider-solid { border-top: 1px solid #000; margin: 5px 0; }
+#invC.thermal-paper .row { display: flex; justify-content: space-between; gap: 6px; margin: 1px 0; }
+#invC.thermal-paper .row .lbl { color: #222; }
+#invC.thermal-paper .row .val { font-weight: 700; text-align: right; }
+/* Bảng thường: không kẻ ô (minibar, dịch vụ khác) */
+#invC.thermal-paper table.rcpt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin: 3px 0;
+}
+#invC.thermal-paper table.rcpt th {
+  border-bottom: 1px solid #000;
+  padding: 2px 0;
+  text-align: left;
+  font-weight: 700;
+}
+#invC.thermal-paper table.rcpt td {
+  padding: 2px 0;
+  vertical-align: top;
+  border-bottom: 1px dotted #999;
+}
+#invC.thermal-paper table.rcpt .r { text-align: right; }
+#invC.thermal-paper table.rcpt .c { text-align: center; }
+
+/* CHỈ bảng Khoản mục phòng mới kẻ ô đầy đủ */
+#invC.thermal-paper table.rcpt.rcpt-bordered {
+  border: 1px solid #000;
+}
+#invC.thermal-paper table.rcpt.rcpt-bordered th,
+#invC.thermal-paper table.rcpt.rcpt-bordered td {
+  border: 1px solid #000;
+  padding: 2px 3px;
+  vertical-align: middle;
+  word-break: break-word;
+}
+#invC.thermal-paper table.rcpt.rcpt-bordered th {
+  background: #eaeaea;
+  font-weight: 800;
+  text-align: left;
+}
+#invC.thermal-paper table.rcpt.rcpt-bordered .fw-bold { font-weight: 800; }
+
+/* Phần thông tin phòng phía trên: dạng dòng thường, không kẻ ô */
+#invC.thermal-paper .info-plain {
+  margin: 2px 0 4px;
+}
+#invC.thermal-paper .info-plain .row {
+  margin: 1px 0;
+}#invC.thermal-paper .grand-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 900; margin-top: 4px; padding-top: 4px; border-top: 1px solid #000; }
+#invC.thermal-paper .footer-note { text-align: center; font-size: 10.5px; margin-top: 5px; }
+#invC.thermal-paper .signature { display: flex; justify-content: space-between; margin-top: 10px; font-size: 10.5px; text-align: center; }
+#invC.thermal-paper .signature div { width: 48%; }
+
+@media print {
+  @page { size: 80mm auto; margin: 0; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    width: 80mm !important;
+    color: #000 !important;
+  }
+  body * { visibility: hidden !important; }
+  #inv, #inv * { visibility: visible !important; }
+  #inv {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 80mm !important;
+    max-height: none !important;
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  #inv > div {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    max-height: none !important;
+    padding: 3mm 2mm !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  #invC.thermal-paper { width: 76mm !important; padding: 0 !important; margin: 0 !important; }
+  #inv button, .no-print { display: none !important; }
+}</style></head>
 <body class="min-h-screen">
 
 <!-- LOGIN -->
@@ -653,16 +760,6 @@ function delMbTxn(id){
 }
 
 // ========== CHECKOUT ==========
-function co(mp){
-  curMp=mp;inCheckoutView=true;
-  var r=getRoom(cur);var t=getType(r.typeId,r.branch);
-  var g={checkIn:r.guestCheckIn,mode:r.guestMode,customPrice:r.customPrice||0,extraAfterHours:r.extraAfterHours||0,extraRate:r.extraRate||0,extraAfterTime:r.extraAfterTime||''};
-  var b=cb2(g,new Date(),mp,t,r.branch);curRT=b.total;curSvcs=[];curDep=Number(r.deposit)||0;
-  var stayItems=getStayMinibar(r.branch,r.guestCheckIn);
-  var mbTotal=stayItems.reduce(function(a,tt){return a+Number(tt.total);},0);
-  var mbRows=stayItems.map(function(tt){return '<div class="flex justify-between text-xs"><span>🛒 '+tt.itemName+' × '+tt.qty+'</span><span>'+f(Number(tt.total))+'</span></div>';}).join('');
-  document.getElementById("bill").innerHTML='<div class="bg-blue-50 border rounded-lg p-3 text-sm"><div class="flex justify-between"><span>Thời gian</span><b>'+b.dt+'</b></div><div class="flex justify-between"><span>Cách tính</span><b class="text-xs">'+b.mt+'</b></div><div class="flex justify-between text-lg mt-2 pt-2 border-t"><span>Tiền phòng</span><b>'+f(b.total)+'</b></div>'+(mbTotal>0?'<div class="mt-2 pt-2 border-t"><div class="font-semibold text-xs mb-1">🛒 Minibar:</div>'+mbRows+'<div class="flex justify-between text-sm mt-1"><span>Tổng MB</span><b>'+f(mbTotal)+'</b></div></div>':'')+(curDep>0?'<div class="flex justify-between text-emerald-600 mt-1"><span>Đã cọc</span><b>-'+f(curDep)+'</b></div>':'')+'<button onclick="openMinibar(\''+cur+'\')" class="w-full mt-2 bg-pink-600 text-white rounded-lg py-2 text-xs">🛒 Thêm / Sửa Minibar</button><button onclick="openCo()" class="w-full mt-2 bg-emerald-600 text-white rounded-lg py-2">Thêm DV & Thanh toán</button></div>';
-}
 function openCo(){
   document.getElementById("svcS").innerHTML=D.services.map(function(s){return '<option value="'+s.id+'">'+s.name+' — '+f(s.price)+'</option>';}).join("");
   document.getElementById("svcL").innerHTML="";document.getElementById("svcT").textContent="";renderSvc();
@@ -681,37 +778,208 @@ function renderSvc(){
 }
 function rmSvc(i){curSvcs.splice(i,1);renderSvc();}
 function closeCo(){document.getElementById("co").classList.add("hidden");document.getElementById("co").classList.remove("flex");}
+
+var _invMeta = null;
+
+function co(mp){
+  curMp=mp;inCheckoutView=true;
+  var r=getRoom(cur);if(!r)return;
+
+  // Nếu phòng bị thiếu giờ vào / hình thức (dữ liệu test cũ) thì gán tạm để không bị NaN
+  if(!r.guestCheckIn) r.guestCheckIn = new Date().toISOString();
+  if(!r.guestMode) r.guestMode = 'hourly';
+
+  var t=getType(r.typeId,r.branch);
+  var g={checkIn:r.guestCheckIn,mode:r.guestMode,customPrice:r.customPrice||0,extraAfterHours:r.extraAfterHours||0,extraRate:r.extraRate||0,extraAfterTime:r.extraAfterTime||''};
+  var b=cb2(g,new Date(),mp,t,r.branch);
+  curRT=b.total;curSvcs=[];curDep=Number(r.deposit)||0;
+
+  var unitPrice=0, unitLabel='Đơn giá phòng';
+  if(Number(r.customPrice)>0){unitPrice=Number(r.customPrice);unitLabel='Giá thỏa thuận';}
+  else if(r.guestMode==='hourly'){unitPrice=Number(t.h1)||0;unitLabel='Giờ đầu';}
+  else if(r.guestMode==='overnight'){unitPrice=Number(t.ob)||0;unitLabel='Qua đêm';}
+  else if(r.guestMode==='daily'){unitPrice=Number(t.dW)||0;unitLabel='Theo ngày';}
+  else if(r.guestMode==='monthly'){unitPrice=Number(t.mT)||0;unitLabel='Theo tháng';}
+
+  _invMeta={
+    branch:r.branch, roomName:r.name, roomType:t?t.name:'',
+    guestName:r.guestName||'', guestPhone:r.guestPhone||'',
+    checkIn:r.guestCheckIn, checkOut:new Date().toISOString(),
+    guestMode:r.guestMode, durationText:b.dt, calcMethod:b.mt,
+    unitPrice:unitPrice, unitLabel:unitLabel
+  };
+
+  var stayItems=getStayMinibar(r.branch,r.guestCheckIn);
+  var mbTotal=stayItems.reduce(function(a,tt){return a+Number(tt.total);},0);
+  var mbRows=stayItems.map(function(tt){return '<div class="flex justify-between text-xs"><span>🛒 '+tt.itemName+' × '+tt.qty+'</span><span>'+f(Number(tt.total))+'</span></div>';}).join('');
+  document.getElementById("bill").innerHTML='<div class="bg-blue-50 border rounded-lg p-3 text-sm"><div class="flex justify-between"><span>Thời gian</span><b>'+b.dt+'</b></div><div class="flex justify-between"><span>Cách tính</span><b class="text-xs">'+b.mt+'</b></div><div class="flex justify-between text-lg mt-2 pt-2 border-t"><span>Tiền phòng</span><b>'+f(b.total)+'</b></div>'+(mbTotal>0?'<div class="mt-2 pt-2 border-t"><div class="font-semibold text-xs mb-1">🛒 Minibar:</div>'+mbRows+'<div class="flex justify-between text-sm mt-1"><span>Tổng MB</span><b>'+f(mbTotal)+'</b></div></div>':'')+(curDep>0?'<div class="flex justify-between text-emerald-600 mt-1"><span>Đã cọc</span><b>-'+f(curDep)+'</b></div>':'')+'<button onclick="openMinibar(\''+cur+'\')" class="w-full mt-2 bg-pink-600 text-white rounded-lg py-2 text-xs">🛒 Thêm / Sửa Minibar</button><button onclick="openCo()" class="w-full mt-2 bg-emerald-600 text-white rounded-lg py-2">Thêm DV & Thanh toán</button></div>';
+}
+
 function okCo(){
   var r=getRoom(cur);
+  if(!r) return;
+  if(!r.guestCheckIn) r.guestCheckIn=new Date().toISOString();
+  if(!r.guestMode) r.guestMode='hourly';
+
   var st=curSvcs.reduce(function(a,s){return a+Number(s.price);},0);
   var stayItems=getStayMinibar(r.branch,r.guestCheckIn);
   var mbTotal=stayItems.reduce(function(a,tt){return a+Number(tt.total);},0);
   var serviceTotal=st+mbTotal;
   var tot=curRT+serviceTotal;
-  var svcsCopy=curSvcs.slice(),depCopy=curDep,roomName=r.name;
+  var svcsCopy=curSvcs.slice();var depCopy=curDep;
+  var roomName=r.name;
   var stayId=new Date(r.guestCheckIn).getTime();
   var _nowIso=new Date().toISOString();
   var guestNoteStr=r.guestNote||'';
+
+  // Cập nhật lại _invMeta trước khi xóa phòng
+  var t=getType(r.typeId,r.branch);
+  var b=cb2({checkIn:r.guestCheckIn,mode:r.guestMode,customPrice:r.customPrice||0,extraAfterHours:r.extraAfterHours||0,extraRate:r.extraRate||0,extraAfterTime:r.extraAfterTime||''},new Date(_nowIso),curMp||'auto',t,r.branch);
+  var unitPrice=0, unitLabel='Đơn giá phòng';
+  if(Number(r.customPrice)>0){unitPrice=Number(r.customPrice);unitLabel='Giá thỏa thuận';}
+  else if(r.guestMode==='hourly'){unitPrice=Number(t.h1)||0;unitLabel='Giờ đầu';}
+  else if(r.guestMode==='overnight'){unitPrice=Number(t.ob)||0;unitLabel='Qua đêm';}
+  else if(r.guestMode==='daily'){unitPrice=Number(t.dW)||0;unitLabel='Theo ngày';}
+  else if(r.guestMode==='monthly'){unitPrice=Number(t.mT)||0;unitLabel='Theo tháng';}
+
+  _invMeta={
+    branch:r.branch, roomName:roomName, roomType:t?t.name:'',
+    guestName:r.guestName||'', guestPhone:r.guestPhone||'',
+    checkIn:r.guestCheckIn, checkOut:_nowIso,
+    guestMode:r.guestMode, durationText:b.dt, calcMethod:b.mt,
+    unitPrice:unitPrice, unitLabel:unitLabel
+  };
+
   var revRow={date:_nowIso,branch:r.branch,room:roomName,roomTotal:curRT,serviceTotal:serviceTotal,minibarTotal:mbTotal,checkIn:r.guestCheckIn||'',checkOut:_nowIso,staffOut:U.username,note:guestNoteStr};
+
   r.status="dirty";r.guestName="";r.guestPhone="";r.guestCheckIn="";r.guestMode="";r.guestNote="";r.deposit=0;r.expectedCheckout="";r.expectedPrice=0;r.customPrice=0;r.extraAfterHours=0;r.extraRate=0;r.extraAfterTime="";
   D.minibarTxn.forEach(function(tt){if(Number(tt.stayId)===Number(stayId)&&String(tt.status)==='open')tt.status='billed';});
+
   closeCo();closeRm();
   inv(roomName,curRT,svcsCopy,st,tot,depCopy,stayItems,mbTotal);
   render();
+
   apiPost({action:"checkoutRoom",room:r,row:revRow,stayId:stayId}).then(function(res){
-    if(!res.ok){tst("Lỗi");reload().then(render);return;}
-    apiPost({action:'controlPower',roomId:r.id,branch:r.branch,on:false,source:'CHECKOUT',staff:U.username}).then(function(p){if(p.ok)tst("⚫ Đã tắt điện");});
+    if(!res.ok){tst("Lỗi: "+res.error);reload().then(render);return;}
+    apiPost({action:'controlPower',roomId:r.id,branch:r.branch,on:false,source:'CHECKOUT',staff:U.username}).then(function(p){
+      if(p.ok)tst("⚫ Đã tự động tắt điện phòng "+roomName);
+      else tst("⚠ Lỗi tắt điện: "+(p.error||''));
+    });
   });
 }
+
 function inv(room,rt,svcs,st,tot,dep,mbItems,mbTotal){
-  mbItems=mbItems||[];mbTotal=mbTotal||0;
-  var rows=svcs.map(function(s){return '<div class="flex justify-between text-sm"><span>'+s.name+'</span><span>'+f(s.price)+'</span></div>';}).join("");
-  var mbRows=mbItems.map(function(tt){return '<div class="flex justify-between text-sm"><span>🛒 '+tt.itemName+' × '+tt.qty+'</span><span>'+f(Number(tt.total))+'</span></div>';}).join("");
-  var fin=tot-dep;
-  document.getElementById("invC").innerHTML='<div class="text-center mb-3"><h3 class="font-bold">HÓA ĐƠN</h3><p class="text-xs text-slate-500">'+new Date().toLocaleString("vi-VN")+'</p></div><div class="text-sm mb-2">Phòng: <b>'+room+'</b></div><div class="flex justify-between text-sm border-b pb-1"><span>Tiền phòng</span><b>'+f(rt)+'</b></div>'+rows+(mbRows?'<div class="mt-1 pt-1 border-t"><div class="text-xs font-semibold">🛒 Minibar:</div>'+mbRows+'</div>':'')+(dep>0?'<div class="flex justify-between text-sm text-emerald-600 mt-1"><span>Đã cọc</span><b>-'+f(dep)+'</b></div>':'')+'<div class="flex justify-between font-bold mt-2 pt-2 border-t text-lg"><span>CÒN LẠI</span><span>'+f(fin)+'</span></div><div class="flex gap-2 mt-4"><button onclick="window.print()" class="flex-1 bg-blue-600 text-white rounded-lg py-2 text-sm">In</button><button onclick="closeInv()" class="flex-1 bg-slate-200 rounded-lg py-2 text-sm">Đóng</button></div>';
-  document.getElementById("inv").classList.remove("hidden");document.getElementById("inv").classList.add("flex");
-}
-function closeInv(){document.getElementById("inv").classList.add("hidden");document.getElementById("inv").classList.remove("flex");}
+  mbItems=mbItems||[];mbTotal=mbTotal||0;svcs=svcs||[];st=st||0;
+  var meta=_invMeta||{branch:cb,roomName:room,roomType:'',guestName:'',guestPhone:'',checkIn:'',checkOut:new Date().toISOString(),guestMode:'hourly',durationText:'',calcMethod:'',unitPrice:0,unitLabel:'Đơn giá phòng'};
+  meta.roomName=meta.roomName||room;
+
+  var now=new Date();
+  var branchName=BRANCH_NAMES[meta.branch]||'';
+  var modeLbl=meta.guestMode==='hourly'?'Theo giờ':meta.guestMode==='overnight'?'Qua đêm':meta.guestMode==='daily'?'Theo ngày':meta.guestMode==='monthly'?'Theo tháng':(meta.guestMode||'—');
+  var fmtFull=function(iso){if(!iso)return'—';var d=new Date(iso);if(isNaN(d))return'—';var p=function(n){return n<10?'0'+n:''+n;};return p(d.getHours())+':'+p(d.getMinutes())+' '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear();};
+
+  // ===== GOM TẤT CẢ VÀO 1 BẢNG =====
+  var rowsHtml = '';
+
+  // 1. Dòng tiền phòng
+  rowsHtml += '<tr>'
+    + '<td>' + meta.unitLabel + (meta.calcMethod ? '<br><span style="font-size:10px">(' + meta.calcMethod + ')</span>' : '') + '</td>'
+    + '<td class="c">' + meta.durationText + '</td>'
+    + '<td class="r">' + f(meta.unitPrice) + '</td>'
+    + '<td class="r" style="font-weight:800">' + f(rt) + '</td>'
+    + '</tr>';
+
+  // 2. Các dòng Minibar / Nước
+  mbItems.forEach(function(tt){
+    var qty = Number(tt.qty) || 0;
+    var uPrice = Number(tt.unitPrice) || (qty ? (Number(tt.total) / qty) : 0);
+    var lineTotal = Number(tt.total) || (qty * uPrice);
+    rowsHtml += '<tr>'
+      + '<td>🛒 ' + (tt.itemName || '') + '</td>'
+      + '<td class="c">' + qty + '</td>'
+      + '<td class="r">' + f(uPrice) + '</td>'
+      + '<td class="r" style="font-weight:700">' + f(lineTotal) + '</td>'
+      + '</tr>';
+  });
+
+  // 3. Các dòng Dịch vụ khác
+  svcs.forEach(function(s){
+    var price = Number(s.price) || 0;
+    rowsHtml += '<tr>'
+      + '<td>' + (s.name || 'Dịch vụ') + '</td>'
+      + '<td class="c">1</td>'
+      + '<td class="r">' + f(price) + '</td>'
+      + '<td class="r" style="font-weight:700">' + f(price) + '</td>'
+      + '</tr>';
+  });
+
+  var totalService = (Number(mbTotal)||0) + (Number(st)||0);
+
+  var invoiceNo='HD-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0')+String(now.getSeconds()).padStart(2,'0');
+
+  var embeddedCss=''
+    +'<style>'
+    +'#invC.thermal-paper{width:76mm;max-width:100%;margin:0 auto;background:#fff;color:#000;font-family:Arial,sans-serif;font-size:12px;line-height:1.35;padding:6px 4px;}'
+    +'#invC.thermal-paper .shop-name{font-size:14px;font-weight:800;text-align:center;}'
+    +'#invC.thermal-paper .branch-name{font-size:11px;text-align:center;margin-bottom:4px;}'
+    +'#invC.thermal-paper h3{font-size:15px;font-weight:800;text-align:center;margin:2px 0;}'
+    +'#invC.thermal-paper .divider{border-top:1px dashed #000;margin:5px 0;}'
+    +'#invC.thermal-paper .divider-solid{border-top:1px solid #000;margin:5px 0;}'
+    +'#invC.thermal-paper .row{display:flex;justify-content:space-between;gap:6px;margin:1px 0;}'
+    +'#invC.thermal-paper .row .val{font-weight:700;text-align:right;}'
+    +'#invC.thermal-paper table.rcpt{width:100%;border-collapse:collapse;font-size:11px;margin:3px 0;}'
+    +'#invC.thermal-paper table.rcpt th,#invC.thermal-paper table.rcpt td{padding:2px 3px;vertical-align:middle;}'
+    +'#invC.thermal-paper table.rcpt.bordered{border:1px solid #000!important;}'
+    +'#invC.thermal-paper table.rcpt.bordered th,#invC.thermal-paper table.rcpt.bordered td{border:1px solid #000!important;padding:3px 2px;}'
+    +'#invC.thermal-paper table.rcpt.bordered th{background:#eaeaea;font-weight:800;text-align:left;}'
+    +'#invC.thermal-paper .r{text-align:right;}#invC.thermal-paper .c{text-align:center;}'
+    +'#invC.thermal-paper .grand-row{display:flex;justify-content:space-between;font-size:14px;font-weight:900;margin-top:4px;padding-top:4px;border-top:1px solid #000;}'
+    +'#invC.thermal-paper .footer-note{text-align:center;font-size:10.5px;margin-top:6px;}'
+    +'@media print{@page{size:80mm auto;margin:0;}body *{visibility:hidden!important;}#inv,#inv *{visibility:visible!important;}#inv{position:absolute!important;left:0!important;top:0!important;width:80mm!important;background:#fff!important;padding:0!important;margin:0!important;display:block!important;overflow:visible!important;}#inv>div{width:80mm!important;max-width:80mm!important;padding:3mm 2mm!important;margin:0!important;border:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important;}#invC.thermal-paper{width:76mm!important;padding:0!important;margin:0!important;}#inv button,.no-print{display:none!important;}}'
+    +'</style>';
+
+  var html=''
+    + embeddedCss
+    + '<div class="thermal-paper">'
+    +   '<div class="shop-name">HỆ THỐNG HOTEL MAI TUẤN</div>'
+    +   '<div class="branch-name">'+branchName+'</div>'
+    +   '<div class="divider"></div>'
+    +   '<h3>HÓA ĐƠN THANH TOÁN</h3>'
+    +   '<div class="row"><span>Số HĐ:</span><span class="val">'+invoiceNo+'</span></div>'
+    +   '<div class="row"><span>Ngày in:</span><span class="val">'+now.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})+'</span></div>'
+    +   '<div class="row"><span>Nhân viên:</span><span class="val">'+(U&&U.username?U.username:'')+'</span></div>'
+    +   '<div class="divider"></div>'
+
+    +   '<div class="info-plain">'
+    +     '<div class="row"><span>Phòng:</span><span class="val">'+meta.roomName+(meta.roomType?' ('+meta.roomType+')':'')+'</span></div>'
+    +     (meta.guestName?'<div class="row"><span>Khách:</span><span class="val">'+meta.guestName+'</span></div>':'')
+    +     (meta.guestPhone?'<div class="row"><span>SĐT:</span><span class="val">'+meta.guestPhone+'</span></div>':'')
+    +     '<div class="row"><span>Hình thức:</span><span class="val">'+modeLbl+'</span></div>'
+    +     '<div class="row"><span>Giờ nhận phòng:</span><span class="val">'+fmtFull(meta.checkIn)+'</span></div>'
+    +     '<div class="row"><span>Giờ trả phòng:</span><span class="val">'+fmtFull(meta.checkOut)+'</span></div>'
+    +   '</div>'
+
+    +   '<div class="divider"></div>'
+    +   '<table class="rcpt bordered"><thead><tr><th>Khoản mục</th><th class="c">SL/Giờ</th><th class="r">Đơn giá</th><th class="r">T.Tiền</th></tr></thead><tbody>'
+    +     rowsHtml
+    +   '</tbody></table>'
+    +   '<div class="divider-solid"></div>'
+    +   (dep>0?'<div class="row"><span>Đã đặt cọc:</span><span class="val">-'+f(dep)+'</span></div>':'')
+    +   '<div class="grand-row"><span>TỔNG THANH TOÁN:</span><span>'+f(tot-dep)+'</span></div>'
+    +   '<div class="divider"></div>'
+    +   '<div class="footer-note">Cảm ơn Quý khách đã sử dụng dịch vụ!</div>'
+    + '</div>'
+    + '<div class="mt-3 flex gap-2 no-print">'
+    +   '<button onclick="window.print()" class="flex-1 bg-blue-600 text-white rounded-lg py-2 text-sm font-semibold">🖨 In hóa đơn 80mm</button>'
+    +   '<button onclick="closeInv()" class="flex-1 bg-slate-200 rounded-lg py-2 text-sm">Đóng</button>'
+    + '</div>';
+
+  var invC=document.getElementById('invC');
+  invC.className='thermal-paper';
+  invC.innerHTML=html;
+  document.getElementById('inv').classList.remove('hidden');
+  document.getElementById('inv').classList.add('flex');
+}function closeInv(){document.getElementById("inv").classList.add("hidden");document.getElementById("inv").classList.remove("flex");}
 
 // ========== REPORT ==========
 function fmtHM(iso){if(!iso)return'—';var d=new Date(iso);if(isNaN(d.getTime()))return'—';return d.toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});}
