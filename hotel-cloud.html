@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hotel Cloud</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<style>
+
+
+}<style>
 @media print{body *{visibility:hidden}#inv,#inv *{visibility:visible}#inv{position:absolute;left:0;top:0;width:100%;background:#fff}#inv button{display:none}}
 body{background:#0a0a0a;background-image:radial-gradient(ellipse at top,#1a1410 0%,#0a0a0a 60%)}
 #app header{background:linear-gradient(135deg,#1a1a1a 0%,#0d0d0d 100%)!important;border-bottom:1px solid rgba(212,175,55,.3);box-shadow:0 4px 20px rgba(0,0,0,.5)}
@@ -134,7 +136,44 @@ body{background:#0a0a0a;background-image:radial-gradient(ellipse at top,#1a1410 
   }
   #invC.thermal-paper { width: 76mm !important; padding: 0 !important; margin: 0 !important; }
   #inv button, .no-print { display: none !important; }
-}</style></head>
+}
+/* ===== TIMELINE 24H ===== */
+#timelineWrap{display:none;flex-direction:column;flex:1;min-height:0}
+#timelineWrap.on{display:flex}
+#tlToolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#tlToolbar input,#tlToolbar select{background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.3);color:#e8d5a0;border-radius:8px;padding:6px 10px;font-size:13px}
+#tlToolbar button{background:rgba(212,175,55,.12);color:#e8d5a0;border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
+#tlToolbar button:hover{background:rgba(212,175,55,.25)}
+#tlToolbar button.act{background:linear-gradient(135deg,#d4af37,#b8860b);color:#1a1a1a;font-weight:800}
+#tlScroll{flex:1;overflow:auto;border-radius:12px;border:1px solid rgba(212,175,55,.2);background:rgba(15,15,15,.6)}
+#tlTable{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed}
+#tlTable th{position:sticky;top:0;z-index:5;background:#1a1a1a;color:#e8d5a0;font-size:11px;font-weight:800;padding:4px 0;border-bottom:1px solid rgba(212,175,55,.3)}
+#tlTable th.hour{text-align:center;border-left:1px solid rgba(255,255,255,.08)}
+#tlTable th.roomHead{width:140px;text-align:left;padding-left:10px;position:sticky;left:0;z-index:6;background:#1a1a1a}
+#tlTable td.roomCell{width:140px}
+#tlTable td.roomCell{position:sticky;left:0;z-index:4;background:#141414;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}
+#tlTable td.roomCell .rname{font-weight:900;color:#e8d5a0;font-size:14px}
+#tlTable td.roomCell .rtype{font-size:10px;color:#8a7a55}
+#tlTable td{height:44px;border-bottom:1px solid rgba(255,255,255,.06);position:relative;padding:0}
+#tlTable tr:hover td{background:rgba(212,175,55,.04)}
+#tlTable tr:hover td.roomCell{background:#1c1c1c}
+.tlTrack{position:relative;width:100%;height:44px}
+.tlSeg{position:absolute;top:4px;bottom:4px;border-radius:6px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;cursor:pointer;transition:filter .15s}
+.tlSeg:hover{filter:brightness(1.2)}
+.tlSeg.empty{background:repeating-linear-gradient(45deg,rgba(148,163,184,.10) 0 6px,rgba(148,163,184,.04) 6px 12px);border:1px solid rgba(148,163,184,.2);color:#64748b;cursor:pointer}
+.tlSeg.empty:hover{background:rgba(212,175,55,.15);border-color:rgba(212,175,55,.5)}
+.tlSeg.occupied{background:linear-gradient(135deg,#f59e0b,#b45309);color:#1a1000;border:1px solid rgba(255,215,100,.6)}
+.tlSeg.booked{background:linear-gradient(135deg,#3b82f6,#1e40af);color:#eff6ff;border:1px solid rgba(180,210,255,.5)}
+.tlSeg.dirty{background:linear-gradient(135deg,#fb923c,#c2410c);color:#1c0a00;border:1px solid rgba(255,200,150,.6)}
+.tlSeg .segLbl{pointer-events:none;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.tlNowLine{position:absolute;top:0;bottom:0;width:2px;background:#ef4444;z-index:3;pointer-events:none}
+#tlLegend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#cbd5e1;margin-top:8px}
+#tlLegend span{display:flex;align-items:center;gap:5px}
+#tlLegend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+@media(max-width:640px){
+  #tlTable th.roomHead,#tlTable td.roomCell{width:90px}
+  #tlTable th.roomHead{font-size:10px}
+  #tlTable td.roomCell .rname{font-size:12px}</style></head>
 <body class="min-h-screen">
 
 <!-- LOGIN -->
@@ -160,7 +199,7 @@ body{background:#0a0a0a;background-image:radial-gradient(ellipse at top,#1a1410 
         <button onclick="toggleAllBranches()" id="bAll" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap bg-slate-200" style="display:none">👁 Xem 3 CN</button>
       </div>
       <div class="flex gap-2 items-center flex-wrap">
-        <button onclick="analytics()" id="anaBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Biểu đồ</button>
+        <button onclick="toggleTimeline()" id="tlBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">📊 Sơ đồ ngang</button><button onclick="analytics()" id="anaBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Biểu đồ</button>
         <button onclick="bookings()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">📅 Đặt phòng</button>
         <button onclick="reports()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Bàn giao ca</button>
         <button onclick="expenses()" id="expBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">Chi phí</button>
@@ -175,7 +214,34 @@ body{background:#0a0a0a;background-image:radial-gradient(ellipse at top,#1a1410 
     <div class="rounded-xl p-2 sm:p-3" style="flex:1;display:flex;flex-direction:column;min-height:0">
       <h2 class="font-semibold mb-3">Sơ đồ phòng</h2>
       <div id="grid" style="flex:1"></div>
-    </div>
+<div id="timelineWrap">
+  <div id="tlToolbar">
+    <button id="tlPrev" onclick="tlShift(-1)">◀ Hôm trước</button>
+    <input type="date" id="tlDate" onchange="tlRender()">
+    <button id="tlToday" onclick="tlToday()">Hôm nay</button>
+    <button id="tlNext" onclick="tlShift(1)">Hôm sau ▶</button>
+    <select id="tlFilterMode" onchange="tlRender()">
+      <option value="all">Tất cả hình thức</option>
+      <option value="hourly">Theo giờ</option>
+      <option value="overnight">Qua đêm</option>
+      <option value="daily">Theo ngày</option>
+      <option value="monthly">Theo tháng</option>
+    </select>
+    <input type="text" id="tlSearch" placeholder="🔍 Tìm phòng/khách..." oninput="tlRender()">
+  </div>
+  <div id="tlScroll">
+    <table id="tlTable">
+      <thead><tr id="tlHeadRow"></tr></thead>
+      <tbody id="tlBody"></tbody>
+    </table>
+  </div>
+  <div id="tlLegend">
+    <span><i style="background:repeating-linear-gradient(45deg,#94a3b8 0 6px,#64748b 6px 12px)"></i> Còn trống</span>
+    <span><i style="background:linear-gradient(135deg,#f59e0b,#b45309)"></i> Đang ở</span>
+    <span><i style="background:linear-gradient(135deg,#3b82f6,#1e40af)"></i> Đã đặt trước</span>
+    <span><i style="background:linear-gradient(135deg,#fb923c,#c2410c)"></i> Cần dọn</span>
+  </div>
+</div>    </div>
   </main>
 </div>
 
@@ -191,7 +257,6 @@ body{background:#0a0a0a;background-image:radial-gradient(ellipse at top,#1a1410 
 <div id="ana" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-40 p-3"><div class="bg-white rounded-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto p-5"><div class="flex justify-between mb-3"><h3 class="font-bold text-lg">Biểu đồ</h3><button onclick="closeAna()" class="text-2xl">&times;</button></div><div id="anaBody"></div></div></div>
 <div id="bk" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-40 p-3"><div class="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto p-5"><div class="flex justify-between mb-3"><h3 class="font-bold text-lg">📅 Đặt phòng trước — <span id="bkBranch"></span></h3><button onclick="closeBk()" class="text-2xl">&times;</button></div><div id="bkBody"></div></div></div>
 <div id="t" class="fixed bottom-5 left-1/2 -translate-x-1/2 hidden text-sm px-4 py-2 rounded-lg z-50" style="background:linear-gradient(135deg,#d4af37,#b8860b);color:#1a1a1a;font-weight:700;box-shadow:0 8px 24px rgba(212,175,55,.5)"></div>
-
 <script>
 var API="https://script.google.com/macros/s/AKfycbwzfRwqfQQhduUpLhBw83mmE9gOHqOYkCmGhIpJWtAUMCLcLPJS2i-6Wn8po7IF-wg2Vw/exec";
 var BRANCH_NAMES=['Mai Tuấn Lương Thế Vinh','Mai Tuấn Long Thành Bắc','Mai Tuấn Trần Phú'];
@@ -1413,6 +1478,295 @@ if(document.readyState==='loading'){
 }else{
   autoLoginFromStorage();
 }
-</script>
+// ==========================================
+// TIMELINE 24H — SƠ ĐỒ NGANG CHO NHÂN VIÊN
+// ==========================================
+var viewTimeline = false;
+var tlDate = new Date();
+
+function toggleTimeline(){
+  viewTimeline = !viewTimeline;
+  var btn = document.getElementById("tlBtn");
+  if(btn){
+    btn.style.background = viewTimeline ? "linear-gradient(135deg,#d4af37,#b8860b)" : "";
+    btn.style.color = viewTimeline ? "#1a1a1a" : "";
+    btn.style.fontWeight = viewTimeline ? "800" : "";
+  }
+  var g = document.getElementById("grid");
+  var tw = document.getElementById("timelineWrap");
+  var stats = document.getElementById("stats");
+  var roomTitle = document.querySelector("main > div:last-child > h2");
+  if(viewTimeline){
+    g.style.display = "none";
+    stats.style.display = "none";
+    if(roomTitle) roomTitle.textContent = "Sơ đồ ngang 24h — " + BRANCH_SHORT[cb];
+    tw.classList.add("on");
+    document.getElementById("tlDate").value = tlDateStr();
+    tlRender();
+  }else{
+    g.style.display = "";
+    stats.style.display = "grid";
+    if(roomTitle) roomTitle.textContent = "Sơ đồ phòng";
+    tw.classList.remove("on");
+    render();
+  }
+}
+function tlDateStr(){
+  var d = tlDate;
+  var p = function(n){return n<10?'0'+n:''+n;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function tlShift(delta){
+  tlDate = new Date(tlDate.getTime() + delta*86400000);
+  document.getElementById("tlDate").value = tlDateStr();
+  tlRender();
+}
+function tlToday(){
+  tlDate = new Date();
+  document.getElementById("tlDate").value = tlDateStr();
+  tlRender();
+}
+
+// Xác định khoảng giờ chiếm của 1 phòng trong ngày đã chọn
+function tlGetSegments(room, dayStart, dayEnd){
+  var segs = [];
+  var now = new Date();
+  var modeFilter = document.getElementById("tlFilterMode").value;
+  var cur = getRoom(room.id) || room;
+
+  // 1) Phòng đang ở (occupied)
+  if(cur.status === "occupied" && cur.guestCheckIn){
+    var ci = new Date(cur.guestCheckIn);
+    var occEnd = new Date();
+    if(ci < dayEnd && occEnd > dayStart){
+      var from = Math.max(ci.getTime(), dayStart.getTime());
+      var to = Math.min(occEnd.getTime(), dayEnd.getTime());
+      if(to > from){
+        segs.push({from:from, to:to, type:"occupied",
+          label: fmtHM(ci) + "→" + fmtHM(occEnd),
+          roomId: room.id, guest: cur.guestName || "", mode: cur.guestMode || ""});
+      }
+    }
+  }
+
+  // 2) Phòng cần dọn (dirty)
+  if(cur.status === "dirty"){
+    var ds = cur.cleaningStartedAt ? new Date(cur.cleaningStartedAt) : new Date();
+    var de = new Date(ds.getTime() + 60*60000);
+    if(ds < dayEnd && de > dayStart){
+      var f2 = Math.max(ds.getTime(), dayStart.getTime());
+      var t2 = Math.min(de.getTime(), dayEnd.getTime());
+      if(t2 > f2) segs.push({from:f2, to:t2, type:"dirty", label:"Đang dọn", roomId: room.id});
+    }
+  }
+
+  // 3) Đơn đặt trước (booked) trong ngày
+  var bks = (D.bookings || []).filter(function(b){
+    if(Number(b.branch) !== Number(room.branch)) return false;
+    if(String(b.roomId) !== String(room.id)) return false;
+    var st = String(b.status || "").toLowerCase();
+    if(st === "cancelled" || st === "completed") return false;
+    if(modeFilter !== "all" && String(b.mode) !== modeFilter) return false;
+    var bi = new Date(b.bookIn).getTime();
+    var bo = new Date(b.bookOut).getTime();
+    if(isNaN(bi) || isNaN(bo)) return false;
+    return bo > dayStart.getTime() && bi < dayEnd.getTime();
+  });
+  bks.forEach(function(b){
+    var bi = new Date(b.bookIn);
+    var bo = new Date(b.bookOut);
+    var f = Math.max(bi.getTime(), dayStart.getTime());
+    var t = Math.min(bo.getTime(), dayEnd.getTime());
+    if(t > f){
+      segs.push({from:f, to:t, type:"booked", label: fmtHM(bi)+"→"+fmtHM(bo),
+        roomId: room.id, bookingId: b.id, guest: b.guestName||"", mode: b.mode||""});
+    }
+  });
+
+  // 4) Sắp xếp theo thời gian
+  segs.sort(function(a,b){return a.from - b.from;});
+  return segs;
+}
+
+function fmtHM(iso){
+  var d = new Date(iso);
+  if(isNaN(d)) return "—";
+  var p = function(n){return n<10?'0'+n:''+n;};
+  return p(d.getHours())+":"+p(d.getMinutes());
+}
+
+function tlRender(){
+  if(!viewTimeline) return;
+  var dateInput = document.getElementById("tlDate").value;
+  if(dateInput){
+    var parts = dateInput.split("-");
+    tlDate = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]));
+  }
+  var dayStart = new Date(tlDate.getFullYear(), tlDate.getMonth(), tlDate.getDate(), 0,0,0);
+  var dayEnd = new Date(tlDate.getFullYear(), tlDate.getMonth(), tlDate.getDate(), 23,59,59);
+
+  // Vẽ header 24 cột
+  var head = '<th class="roomHead" style="width:140px">Phòng</th>';
+for(var h=0; h<24; h++){
+  head += '<th class="hour" style="width:calc((100% - 140px)/24)">'+h+'</th>';
+}
+  document.getElementById("tlHeadRow").innerHTML = head;
+
+  // Lọc phòng theo chi nhánh + tìm kiếm
+  var search = (document.getElementById("tlSearch").value || "").toLowerCase().trim();
+  var rooms = D.rooms.filter(function(r){return Number(r.branch) === Number(cb);});
+  if(search){
+    rooms = rooms.filter(function(r){
+      var t = getType(r.typeId, r.branch);
+      return String(r.name).toLowerCase().indexOf(search) >= 0
+        || (t && String(t.name).toLowerCase().indexOf(search) >= 0);
+    });
+  }
+  rooms.sort(function(a,b){return String(a.name).localeCompare(String(b.name), undefined, {numeric:true});});
+
+  var body = "";
+  rooms.forEach(function(r){
+    var t = getType(r.typeId, r.branch);
+    body += '<tr>';
+    body += '<td class="roomCell"><div class="rname">'+r.name+'</div><div class="rtype">'+(t?t.name:"")+'</div></td>';
+    body += '<td colspan="24" style="padding:0">';
+    body += '<div class="tlTrack" data-room="'+r.id+'">';
+
+    // Các đoạn chiếm
+    var segs = tlGetSegments(r, dayStart, dayEnd);
+    var totalMs = dayEnd.getTime() - dayStart.getTime();
+    segs.forEach(function(s){
+      var left = ((s.from - dayStart.getTime()) / totalMs) * 100;
+      var width = ((s.to - s.from) / totalMs) * 100;
+      var onclick = "";
+      if(s.type === "booked" && s.bookingId){
+        onclick = 'onclick="tlOpenBooking(\''+s.bookingId+'\')"';
+      }else if(s.type === "occupied"){
+        onclick = 'onclick="tlOpenRoom(\''+s.roomId+'\')"';
+      }else if(s.type === "empty"){
+        onclick = 'onclick="tlOpenEmpty(\''+s.roomId+'\')"';
+      }
+      body += '<div class="tlSeg '+s.type+'" style="left:'+left+'%;width:'+width+'%" '+onclick+' title="'+s.label+'">'
+        + '<span class="segLbl">'+s.label+'</span></div>';
+    });
+
+    // Vẽ nền trống + sự kiện bấm vào khoảng trống
+    // Tạo các khoảng trống giữa các đoạn chiếm
+    var emptySegs = [];
+    var cursor = dayStart.getTime();
+    segs.forEach(function(s){
+      if(s.from > cursor) emptySegs.push({from:cursor, to:s.from});
+      if(s.to > cursor) cursor = s.to;
+    });
+    if(cursor < dayEnd.getTime()) emptySegs.push({from:cursor, to:dayEnd.getTime()});
+    emptySegs.forEach(function(e){
+      var left = ((e.from - dayStart.getTime()) / totalMs) * 100;
+      var width = ((e.to - e.from) / totalMs) * 100;
+      body += '<div class="tlSeg empty" style="left:'+left+'%;width:'+width+'%" '
+        + 'onclick="tlOpenEmpty(\''+r.id+'\',\''+e.from+'\',\''+e.to+'\')" title="Còn trống"></div>';
+    });
+
+    // Đường giờ hiện tại nếu đang xem hôm nay
+    var today = new Date();
+    if(today >= dayStart && today <= dayEnd){
+      var nowLeft = ((today.getTime() - dayStart.getTime()) / totalMs) * 100;
+      body += '<div class="tlNowLine" style="left:'+nowLeft+'%"></div>';
+    }
+
+    body += '</div></td></tr>';
+  });
+
+  if(rooms.length === 0){
+    body = '<tr><td colspan="25" style="text-align:center;color:#64748b;padding:20px">Không có phòng</td></tr>';
+  }
+  document.getElementById("tlBody").innerHTML = body;
+}
+
+function tlOpenEmpty(roomId, fromMs, toMs){
+  // Mở modal đặt phòng cho phòng này, điền sẵn giờ nếu có
+  var r = getRoom(roomId);
+  if(!r) return;
+  // Tận dụng lại openRm cho phòng trống → mở form nhận phòng
+  if(r.status === "empty"){
+    cur = roomId;
+    openRm(roomId);
+  }else if(r.status === "booked"){
+    // Đang có đơn đặt, mở chi tiết đơn
+    var bk = (D.bookings||[]).find(function(b){return String(b.roomId)===String(roomId) && String(b.status).toLowerCase()==='confirmed';});
+    if(bk) tlOpenBooking(bk.id);
+    else openRm(roomId);
+  }else{
+    openRm(roomId);
+  }
+}
+
+function tlOpenRoom(roomId){
+  cur = roomId;
+  openRm(roomId);
+}
+
+function tlOpenBooking(bookingId){
+  var bk = (D.bookings||[]).find(function(b){return String(b.id)===String(bookingId);});
+  if(!bk){tst("Không tìm thấy đơn");return;}
+  var body = '<div class="bg-blue-50 rounded-lg p-3 mb-3 text-sm">'
+    + '<div>Khách: <b>'+bk.guestName+'</b>'+(bk.guestPhone?' · '+bk.guestPhone:'')+'</div>'
+    + '<div>Phòng: <b>'+bk.roomName+'</b> ('+bk.mode+')</div>'
+    + '<div>Nhận: <b>'+fmtHM(bk.bookIn)+' '+new Date(bk.bookIn).toLocaleDateString("vi-VN")+'</b></div>'
+    + '<div>Trả: <b>'+fmtHM(bk.bookOut)+' '+new Date(bk.bookOut).toLocaleDateString("vi-VN")+'</b></div>'
+    + (bk.deposit?'<div class="text-emerald-600">Cọc: '+f(bk.deposit)+'</div>':'')
+    + (bk.note?'<div class="text-amber-600">📝 '+bk.note+'</div>':'')
+    + '</div>';
+  body += '<button onclick="tlCheckInBooking(\''+bk.id+'\')" class="w-full bg-emerald-600 text-white rounded-lg py-2 mb-2">✅ Nhận phòng</button>';
+  body += '<button onclick="tlCancelBooking(\''+bk.id+'\')" class="w-full bg-red-500 text-white rounded-lg py-2 text-sm">Hủy đơn</button>';
+  document.getElementById("rmT").textContent = "Đơn đặt trước — " + bk.roomName;
+  document.getElementById("rmB").innerHTML = body;
+  document.getElementById("rm").classList.remove("hidden");
+  document.getElementById("rm").classList.add("flex");
+  cur = null;
+}
+
+function tlCheckInBooking(bookingId){
+  var bk = (D.bookings||[]).find(function(b){return String(b.id)===String(bookingId);});
+  if(!bk){tst("Không tìm thấy đơn");return;}
+  var r = getRoom(bk.roomId);
+  if(!r){tst("Không tìm thấy phòng");return;}
+  // Gọi API checkInBooking
+  apiPost({action:"checkInBooking", bookingId:bookingId, room:r, staff:U.username}).then(function(res){
+    if(!res.ok){tst("Lỗi: "+(res.error||""));return;}
+    // Cập nhật local
+    bk.status = "checkedin";
+    r.status = "occupied";
+    r.guestName = bk.guestName;
+    r.guestPhone = bk.guestPhone;
+    r.guestCheckIn = new Date().toISOString();
+    r.guestMode = bk.mode;
+    r.guestNote = bk.note;
+    r.deposit = Number(bk.deposit)||0;
+    r.expectedCheckout = bk.bookOut;
+    r.expectedPrice = Number(bk.expectedPrice)||0;
+    closeRm();
+    tlRender();
+    tst("✅ Đã nhận phòng");
+  });
+}
+
+function tlCancelBooking(bookingId){
+  if(!confirm("Hủy đơn đặt phòng này?")) return;
+  apiPost({action:"cancelBooking", id:bookingId, staff:U.username}).then(function(res){
+    if(!res.ok){tst("Lỗi: "+(res.error||""));return;}
+    var bk = (D.bookings||[]).find(function(b){return String(b.id)===String(bookingId);});
+    if(bk) bk.status = "cancelled";
+    closeRm();
+    tlRender();
+    tst("Đã hủy đơn");
+  });
+}
+
+// Khi đổi chi nhánh mà đang ở chế độ timeline thì vẽ lại
+var _oldBr = window.br;
+window.br = function(b){
+  _oldBr(b);
+  if(viewTimeline) tlRender();
+};</script>
 </body>
 </html>
